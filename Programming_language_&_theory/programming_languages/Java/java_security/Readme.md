@@ -25,10 +25,20 @@ Three mechanisms help ensure safety:
 Java security includes a large set of APIs, tools, and implementations of commonly-used security algorithms, mechanisms, and protocols. The Java security APIs span a wide range of areas, including cryptography, public key infrastructure, secure communication, authentication, and access control. Java security technology provides the developer with a comprehensive security framework for writing applications, and also provides the user or administrator with a set of tools to securely manage applications.
 
 The JDK is designed with a strong emphasis on security. At its core, the Java language itself is type-safe and provides automatic garbage collection, enhancing the robustness of application code. A secure class loading and verification mechanism ensures that only legitimate Java code is executed. The Java security architecture includes a large set of application programming interfaces (APIs), tools, and implementations of commonly-used security algorithms, mechanisms, and protocols.
-The Java security APIs span a wide range of areas. Cryptographic and public key infrastructure (PKI) interfaces provide the underlying basis for developing secure applications. Interfaces for performing authentication and access control enable applications to guard against unauthorized access to protected resources.
 
-The APIs allow for multiple interoperable implementations of algorithms and other security services. Services are implemented in providers, which are plugged into the JDK through a standard interface that makes it easy for applications to obtain security services without having to know anything about their implementations. This allows developers to focus on how to integrate security into their applications, rather than on how to actually implement complex
-security mechanisms.
+**Java security features** - In addition to the Java platform’s built-in security measures, there are also a few Java security features that can be added by developers as they build applications. All these features are offered in the Java Security Package (package java.security). The Java Security Package includes classes for:
+
+1. _Cryptography_- The Java Cryptography Architecture supports several APIs that enable digital signatures, message digests, ciphers, message authentication codes, and key generation. Cryptography lowers the risk of sensitive data exposure.
+   Cryptographic and public key infrastructure (PKI) interfaces provide the underlying basis for developing secure applications. Interfaces for performing authentication and access control enable applications to guard against unauthorized access to protected resources.
+   The APIs allow for multiple interoperable implementations of algorithms and other security services. Services are implemented in providers, which are plugged into the JDK through a standard interface that makes it easy for applications to obtain security services without having to know anything about their implementations. This allows developers to focus on how to integrate security into their applications, rather than on how to actually implement complex
+   security mechanisms.
+   Authentication- A collection of APIs called Java Authentication and Authorization Service (JAAS) helps to ensure that trustworthy sources are executing Java code. They enable security functions such as single sign-on (SSO), fine-grained access to sensitive resources, and identification measures to verify users. In addition, Java has a few other pluggable login modules that can be used for authentication.
+2. _Authorization_- JAAS also authorizes whether users have access control rights to perform a particular action.
+3. _Public Key Infrastructure (PKI)_ - Java offers tools and APIs with features that make it easier to develop and deploy PKI applications. A PKI framework uses digital certificates to secure the communication between server and client.
+4. _Secure communication_ - Java also provides features to protect the integrity and privacy of data transfer between peers on an untrusted network. For example, the JSSE standard API enables secure sockets for TLS/DTLS data, SunJSSE offers cryptographic services, and Java Simple Authentication and Security Layer (SASL) creates an authentication protocol and offers an additional layer of security between client and server applications.
+5. _XML signatures_ - Java also enables XML signatures, which verify the integrity of any given data by providing documentation that proves a data set’s validity.
+
+Most of these features either focus on strong access control (ensuring that every entity has the right to access the data that they’re trying to interact with) or secure data transfer. Strengthening access control and data transfer drastically improves overall security posture. Java makes it easy for developers to do so.
 
 The JDK includes a number of providers that implement a core set of security services. It also allows for additional custom providers to be installed. This enables developers to extend the platform with new security mechanisms.
 The JDK is divided into modules. Modules that contain security APIs include the following:
@@ -121,8 +131,8 @@ Java Authentication and Authorization Service (JAAS), enables you to authenticat
 
 JAAS can be used for two purposes:
 
-1. for authentication of users, to reliably and securely determine who is currently executing Java code, regardless of whether the code is running as an application, an applet, a bean, or a servlet.
-2. for authorization of users to ensure they have the access control rights (permissions) required to do the actions performed.
+1. Authentication of users, to reliably and securely determine who is currently executing Java code, regardless of whether the code is running as an application, an applet, a bean, or a servlet.
+2. Authorization of users to ensure they have the access control rights (permissions) required to do the actions performed.
 
 JAAS implements a Java version of the standard Pluggable Authentication Module (PAM) framework.
 JAAS authentication is performed in a pluggable fashion. This permits applications to remain independent from underlying authentication technologies. New or updated authentication technologies can be plugged under an application without requiring modifications to the application itself. Applications enable the authentication process by instantiating a `LoginContext` object, which in turn references a `Configuration` to determine the authentication technology or technologies, or `LoginModule(s)`, to be used in performing the authentication. Typical LoginModules may prompt for and verify a user name and password.Others may read and verify a voice or fingerprint sample.
