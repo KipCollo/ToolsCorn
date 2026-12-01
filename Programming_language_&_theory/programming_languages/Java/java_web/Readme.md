@@ -3835,63 +3835,6 @@ public List<Spittle> spittles(
 
 Query parameters and path parameters are fine for passing small amounts of data on a request. But often you need to pass a lot of data (perhaps data coming from a form submission), and query parameters are too awkward and limited for that.
 
-**Validation**:- Use `@Valid` to validate incoming request data automatically.Triggers validation of an object on the method level.It is used with BindingResult interface to capture valoidation errors.
-
-```java
-public String addUser(@Valid @RequestBody User user, BindingResult result){
-    if(result.hasErrors()){
-        return "Validation errors: " + result.getAllErrors();
-    }
-    return "User added" + user.getName();
-}
-```
-
-`@Validated` - Variant of JSR-303's jakarta.validation.Valid, supporting the specification of validation groups. Designed for convenient use with Spring's JSR-303 support but not JSR-303 specific.Can be used, for example, with Spring MVC handler methods arguments. Supported through org.springframework.validation.SmartValidator's validation hint concept, with validation group classes acting as hint objects.
-
-```java
-@RestController
-@Validated
-@RequestMapping("/user")
-public class UserController{
-   @PostMapping
-   public ResponseEntity<String> createUser(@Valid @RequestBody UserRequest request){
-        return ResponseEntity.ok("user created");
-   }
-
-    //Validating PathVariable
-    @GetMapping("/{userId}")
-    public ResponseEntity<User> getUserById(@PathVariable
-                            @Min(value = 1,message = "{min_user_id_value}")  Integer userId) throws UsernotFoundException {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserById(userId));
-    }
-
-    @DeleteMapping("/{userId}")
-    public ResponseEntity<User> getUserById(@PathVariable
-                            @Min(value = 1,message = "${min_user_id_value}")  Integer userId) throws UsernotFoundException {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.deleteUser(userId));
-    }
-
-    //Validating RequestParam
-    @GetMapping
-    public ResponseEntity<User> getUserBetween(
-        @RequestParam(defaultValue = "2025-10-01") @PastOrPresent(message = "{start_date}") LocalDate startDate,
-        @RequestParam(defaultValue = "2025-12-01") @PastOrPresent(message = "{end_date}") LocalDate endDate) throws UsernotFoundException {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserBetweeen(startDate,endDate));
-    }
-
-    //validating dto
-    @PostMapping("/register")
-    public void register(@Valid @RequestBody UserRequest request){
-        authService.register(request);
-   }
-}
-
-//message.properties
-min_user_id_value="User Id must be greater than 1"
-start_date=
-end_date=
-```
-
 Defines a global exception handler for all contollers.It is used for centralized exception handling.It supports:-
 
 - basePackages - Limits scanning to specific packages.
@@ -3930,24 +3873,6 @@ public ResponseEntity<List<ErrorDTO>> handleInternalError(ConstraintViolationExc
 
         return ResponseEntity.status(errorDTO.get(0).getStatus()).body(errorDTO);
     }
-```
-
-@Valid: Automatically triggers validation based on annotations in the UserRequest class.
-
-- Use built-in annotations to validate fields in your DTOs
-
-```java
-public class UserRequest{
-
-   @NotNull(message ="Name cannot be null")
-   private String name;
-
-   @Email(message ="Invalid Email")
-   private String email;
-
-   @Size(min =10, max =10, message ="Phone must be 10 digits")
-   private String email;
-}
 ```
 
 **Pagination**:- Spring Boot provides many features to support Pagination natively.Pagination is implemented using Spring Data JPA’s Pageable interface.
@@ -4018,36 +3943,6 @@ public record UserRecord(String name, String email, LocalDateTime createdAt, boo
         // Normalize name
         name = name.trim();
         email = email.toLowerCase().trim();
-    }
-}
-```
-
-```java
-// Records with Bean Validation
-public record CreateUserRecord(
-    @NotBlank(message = "Name is required")
-    @Size(min = 2, max = 50, message = "Name must be between 2 and 50 characters")
-    String name,
-
-    @Email(message = "Invalid email format")
-    @NotBlank(message = "Email is required")
-    String email,
-
-    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,}$",
-             message = "Password must be at least 8 characters with letters and numbers")
-    String password,
-
-    @Valid
-    AddressRecord address
-) {
-    // Validation logic in compact constructor
-    public CreateUserRecord {
-        if (name != null) {
-            name = name.trim();
-        }
-        if (email != null) {
-            email = email.toLowerCase().trim();
-        }
     }
 }
 ```
