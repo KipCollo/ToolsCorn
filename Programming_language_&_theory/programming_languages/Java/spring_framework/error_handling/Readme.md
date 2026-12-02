@@ -16,6 +16,7 @@ Spring offers a handful of ways to translate exceptions to responses:
 The simplest way to handle an exception is to map it to the HTTP status code to be placed on the response.
 
 **Automatic Mapping exceptions to HTTP status codes**:- Out of the box, Spring automatically maps a dozen of its own exceptions to appropriate status codes.
+`ResponseEntityExceptionHandler` – Provides default exception handling.
 
 1. BindException - 400 - Bad Request
 2. ConversionNotSupportedException -500 - Internal Server Error
@@ -121,7 +122,7 @@ _Global Exception Handler_:- Certain aspects of controller classes might be hand
 Spring 3.2 brings another option to the table: controller advice. A controller advice is any class that’s annotated with @ControllerAdvice and has one or more of the following kinds of methods:
 
 1. @ExceptionHandler-annotated
-2. @InitBinder-annotated
+2. @InitBinder-annotated - registers custom edotors for data binding, validation,type conversions, and pre-processing during binding.
 3. @ModelAttribute-annotated
 
 Those methods in an `@ControllerAdvice-annotated` class are applied globally across all @RequestMapping-annotated methods on all controllers in an application.The @ControllerAdvice annotation is itself annotated with @Component. Therefore,an @ControllerAdvice-annotated class will be picked up by component-scanning, just like an @Controller-annotated class.
@@ -139,52 +140,10 @@ public class GlobalExceptionHandler {
 
 Now, if a DuplicateSpittleException is thrown from any controller method, no matter which controller it’s in, this duplicateSpittleHandler() method will be called to handle the exception. The @ExceptionHandler-annotated method can be written much like an @RequestMapping-annotated method.
 
-`@InitBinder` registers custom edotors for data binding, validation,type conversions, and pre-processing during binding.
+`Handling Errors in Spring REST MVC` - Instead of writing middleware manually, Spring REST uses `@RestControllerAdvice` to catch exceptions from any layer (Controller, Service, Repository) and map them to standardized HTTP responses.
+@RestControllerAdvice - A convenience annotation that is itself annotated with @ControllerAdvice and @ResponseBody.Used for global RESTful exception handling.
 
-```java
-@ExceptionHandler(SpittleNotFoundException.class)
-public ResponseEntity<Error> spittleNotFound(SpittleNotFoundException e) {
-    long spittleId = e.getSpittleId();
-    Error error = new Error(4, "Spittle [" + spittleId + "] not found");
-    return new ResponseEntity<Error>(error, HttpStatus.NOT_FOUND);
-}
-```
-
-The @ExceptionHandler annotation can be applied to controller methods to handle specific exceptions. Here, it’s indicating that if a SpittleNotFoundException is thrown from any of the handler methods in the same controller, the spittleNotFound() method should be called to handle that exception.
-
-```java
-public class SpittleNotFoundException extends RuntimeException {
-    private long spittleId;
-    public SpittleNotFoundException(long spittleId) {
-        this.spittleId = spittleId;
-    }
-    public long getSpittleId() {
-        return spittleId;
-    }
-}
-```
-
-Now you can remove most of the error handling from the spittleById() method:
-
-```java
-@RequestMapping(value="/{id}", method=RequestMethod.GET)
-public ResponseEntity<Spittle> spittleById(@PathVariable long id) {
-    Spittle spittle = spittleRepository.findOne(id);
-    if (spittle == null) { throw new SpittleNotFoundException(id); }
-    return new ResponseEntity<Spittle>(spittle, HttpStatus.OK);
-}
-```
-
-Knowing that the error handler method always returns an Error and always responds with an HTTP status code of 404 (Not Found), you can apply a similar cleanup process to spittleNotFound():
-
-```java
-@ExceptionHandler(SpittleNotFoundException.class)
-@ResponseStatus(HttpStatus.NOT_FOUND)
-public @ResponseBody Error spittleNotFound(SpittleNotFoundException e) {
-    long spittleId = e.getSpittleId();
-    return new Error(4, "Spittle [" + spittleId + "] not found");
-}
-```
+ResponseEntity allows you to specify the response’s status code, it seems hence good choice for communicating an HTTP
 
 ```java
 @GetMapping("/{userId}")
@@ -199,14 +158,8 @@ public class ErrorDTO {
     private HttpStatus status;
     private Integer code;
     private LocalDateTime timestamp;
-    //NoArgsConstructor
-    //AllArgsConstructor
-    //setters and getters
 }
 ```
-
-Instead of writing middleware manually, Spring uses `@RestControllerAdvice` to catch exceptions from any layer (Controller, Service, Repository) and map them to standardized HTTP responses.
-@RestControllerAdvice - A convenience annotation that is itself annotated with @ControllerAdvice and @ResponseBody.Used for global RESTful exception handling.
 
 ```java
 @RestControllerAdvice
@@ -226,111 +179,14 @@ public class ExceptionController {
 
 ```
 
-```sh
+```json
 {
-    "message": "User with ID 103 NOT FOUND",
-    "status": "NOT_FOUND",
-    "code": 404,
-    "timestamp": "2025-12-05T23:58:08.262514567"
+  "message": "User with ID 103 NOT FOUND",
+  "status": "NOT_FOUND",
+  "code": 404,
+  "timestamp": "2025-12-05T23:58:08.262514567"
 }
 ```
-
-```java
-@Getter
-@Setter
-public class User{
-    @JsonProperty("f-name")
-    String firstName;
-    String lastName;
-    @JsonProperty("pass")
-    String password;
-}
-```
-
----
-
-Because ResponseEntity allows you to specify the response’s status code, it seems like a good choice for communicating an HTTP 404 error when the Spittle can’t be found.
-
-```java
-@RequestMapping(value="/{id}", method=RequestMethod.GET)
-public ResponseEntity<Spittle> spittleById(@PathVariable long id) {
-    Spittle spittle = spittleRepository.findOne(id);
-    HttpStatus status = spittle != null ? HttpStatus.OK : HttpStatus.NOT_FOUND;
-    return new ResponseEntity<Spittle>(spittle, status);
-}
-```
-
-A new ResponseEntity is created to carry the Spittle and the status code to the client.
-In addition to carrying response headers, a status code, and a payload, ResponseEntity implies the semantics of @ResponseBody, so the payload will be rendered into the response body just as if the method were annotated with @ResponseBody. There’s no need to annotate the method with @ResponseBody if it returns ResponseEntity.
-
-```java
-@GetMapping("/{userId}")
-public ResponseEntity<?> getUserById(@PathVariable Integer userId){
-    try {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserById(userId));
-    } catch (UsernotFoundException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-    }
-}
-```
-
-```bash
-User with ID 103 NOT FOUND
-```
-
-Now the client is given a proper status code if the Spittle it asks for can’t be found. But the body of the response is still empty in that case. You’d like for the body to carry additional error information.Let’s try again. First, define an Error object to carry the error information:
-
-```java
-public class Error {
-    private int code;
-    private String message;
-
-    public Error(int code, String message) {
-        this.code = code;
-        this.message = message;
-    }
-    public int getCode() {
-        return code;
-    }
-    public String getMessage() {
-        return message;
-    }
-}
-```
-
-```java
-@RequestMapping(value="/{id}", method=RequestMethod.GET)
-public ResponseEntity<?> spittleById(@PathVariable long id) {
-    Spittle spittle = spittleRepository.findOne(id);
-    if (spittle == null) {
-        Error error = new Error(4, "Spittle [" + id + "] not found");
-        return new ResponseEntity<Error>(error, HttpStatus.NOT_FOUND);
-    }
-    return new ResponseEntity<Spittle>(spittle, HttpStatus.OK);
-}
-```
-
-Now this controller method should behave as you wish. If the Spittle is found, it’s returned, wrapped in a ResponseEntity with a status code of 200 (OK). On the other hand, if findOne() returns null, you construct an Error object and return it wrapped in a ResponseEntity with a status code of 404 (Not Found).
-
-First, it’s a bit more involved than when we started. There’s a bit more logic involved, including a conditional statement. And the fact that the method returns ResponseEntity<?> feels wrong. The generic use of ResponseEntity leaves too much open for interpretation or mistake.Fortunately, you can fix this with an error handler.
-
-```java
-@GetMapping("/{userId}")
-public ResponseEntity<User> getUserById(@PathVariable Integer userId) throws UsernotFoundException {
-    return ResponseEntity.status(HttpStatus.OK).body(userService.getUserById(userId));
-}
-```
-
-```bash
-{
-    "timestamp": "2025-12-05T20:14:25.078+00:00",
-    "status": 500,
-    "error": "Internal Server Error",
-    "path": "/users/103"
-}
-```
-
-- `ResponseEntityExceptionHandler` – Provides default exception handling.
 
 _HandlerExceptionResolver_ - Spring HandlerExceptionResolver implementations deal with unexpected exceptions that occur during controller execution. A HandlerExceptionResolver somewhat resembles the exception mappings you can define in the web application descriptor web.xml. However, they provide a more flexible way to do so. For example they provide information about which handler was executing when the exception was thrown. Furthermore, a programmatic way of handling exceptions gives you more options for responding appropriately before the request is forwarded to another URL (the same end result as when you use the Servlet specific exception mappings).
 Besides implementing the `HandlerExceptionResolver interface`, which is only a matter of implementing the resolveException(Exception,Handler) method and returning a ModelAndView, you may also use the provided `SimpleMappingExceptionResolver` or create `@ExceptionHandler methods`. The SimpleMappingExceptionResolver enables you to take the class name of any exception that might be thrown and map it to a view name. This is functionally equivalent to the exception mapping feature from the Servlet API, but it is also possible to implement more finely grained mappings of exceptions from different handlers. The @ExceptionHandler annotation on the other hand can be used on methods that should be invoked to handle an exception.Such methods may be defined locally within an @Controller or may apply to many @Controller classes when defined within an @ControllerAdvice class.
