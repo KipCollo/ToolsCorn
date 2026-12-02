@@ -92,7 +92,7 @@ The general HTTP authentication framework:- RFC 7235 defines the HTTP authentica
 - Three types of authentication:-
   1. `Basic authantication` causes the browser to display a dialog box that requests a username and a password.then,when the user enters a username and password,it sends this data as a plain text to the server so the server can attempt to authorize the user.since you don't have to code a form for this type of authentication,it is easy to implement.However,you can't control the appearance of this dialog box.
   2. `Digest authentication` is a variation on the basic authentication scheme. Instead of transmitting a password over the network directly, a digest of the password is used instead. The digest is produced by taking a hash (using the very secure MD5 encryption algorithm) of the username, password, URI, HTTP request method, and a randomly generated nonce value provided by the server.Uses MD5 algorithm.
-  3. `Form` allows programmer esign choice of form page for gathering credentials.
+  3. `Form` allows programmer design choice of form page for gathering credentials.
   4. `Bearer` - a string representing an access authorization issued to the client.
   5. `HOBA`
   6. `Mutual`
