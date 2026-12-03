@@ -36,26 +36,70 @@ _Spring Security Features_ -
 10. Basic Access Authentication: Spring Security has support for Basic Access Authentication, which is used to give a user name and password when performing network requests.
 11. OAuth 2.0 Login: This feature allows users to connect to the app using their current GitHub or Google accounts. The Authorization Code Grant defined in the OAuth 2.0 Authorization Framework is used to implement this functionality.
 12. Reactive Support: Spring Security 6.0 adds support for reactive programming and reactive web runtimes, as well as the ability to interact with Spring WebFlux.
-13. Modernized Password Encoding: Spring Security 6.0 introduces the DelegatingPasswordEncoder, a new way to store passwords. The format for storing passwords is: {id} encodedPassword. List of ids for various password encoders are:
-    - {bcrypt}$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG
-    - {noop}password
-    - {pbkdf2}5d923b44a6d129f3ddf3e3c8d29412723dcbde72445e8ef6bf3b508fbf17fa4ed4d6b99ca763d8dc
-    - {scrypt}$e0801$8bWJaSu2IKSn9Z9kM+TPXfOc/9bdYSrN1oD9qfVThWEwdRTnO7re7Ei+fUZRJ68k9lTyuTeUp4of4g24hHnazw==$OAOec05+bXxvuu/1qZ6NUR+xQYvYv7BeL1QxwRpY5Pc=
-    - {sha256}97cde38028ad898ebc02e690819fa220e88c62e0699403e94fff291cfffaf8410849f27605abcbc0
-
-requestMatchers() configures if an URL will be processed by that SecurityFilterChain. So if an URL does not match it , the whole SecurityFilterChain will be skipped which means Spring Security will not handle this URL after that. If you do not configure it , the default is to match all URLs.
+13. Modernized Password Encoding: Spring Security 6.0 introduces the DelegatingPasswordEncoder, a new way to store passwords.
+    requestMatchers() configures if an URL will be processed by that SecurityFilterChain. So if an URL does not match it , the whole SecurityFilterChain will be skipped which means Spring Security will not handle this URL after that. If you do not configure it , the default is to match all URLs.
 
 The authorizeRequests() configures the authorisation stuff for an URL such as things like if it requires to be authenticated or if only certain roles can access it etc. It only has effect for those URLs that are processed by that SecurityFilterChain (i.e. Those URLs that are matched by requestMatchers())
+
+`Applications` - Spring Security integrates with the Servlet Container by using a standard Servlet Filter . This means it works with any application that runs in a Servlet Container. More concretely, you do not need to use Spring in your Servlet-based application to take advantage of Spring Security.
 
 **Alternatives to Spring Security** - `Apache Shiro` (https://shiro.apache.org). It offers flexibility in configuration and is easy to integrate with Spring and Spring Boot applications. Apache Shiro sometimes makes a good alternative to the Spring Security approach.It offers its own annotations and design for web applications based on HTTP filters.
 You can secure more than just web applications with Shiro, from smaller command-line and mobile applications to large-scale enterprise applications.
 
 Spring Security exists to fill a gap in the universe of Java third-party libraries, much as the Spring Framework originally did when it was first introduced. Standards such as Java Authentication and Authorization Service (JAAS) or Jakarta EE Security do offer some ways of performing some of the same authentication and authorization functions, but Spring Security is a winner because it includes everything you need to implement a top-to-bottom application security solution concisely and sensibly.
 
+**Spring Security Web**:- The Spring Security Web module provides the integration of Spring Security with the web application layer. It includes components and features specifically designed for securing web-based applications by handling HTTP requests and responses. It builds upon the core Spring Security module to deliver web-specific functionality like filters, sessions, and URL-based security.
+
+Features of Spring Security Web
+
+1. Secures HTTP Endpoints: Protects web resources using URL patterns and request types.
+2. Authentication and Authorization: Handles login, logout, and permission checks.
+3. CSRF Protection: Guards against CSRF attacks.
+4. Session Management: Supports session creation, fixation protection, and concurrency control.
+5. Security Headers: Automatically includes headers like X-Frame-Options, X-Content-Type-Options, etc.
+6. Customizable: Allows for custom login pages, filters, and access rules.
+7. CORS Integration: Configurable cross-origin resource sharing for web applications.
+8. OAuth2 Support: Integrates with third-party OAuth2 providers like Google and GitHub.
+
+Key Components of Spring Security Web:-
+
+`Default Security Behavior`:- If no custom configuration is provided, Spring Security Web:- Protects all URLs by requiring authentication, Provides a default login page, Enables CSRF protection, Includes basic security headers.
+`Session Management`:- Spring Security Web allows you to manage session behavior:- Session Fixation Protection: Replaces the session ID after successful login, Concurrent Session Control: Restricts the number of active sessions per user, Stateless Sessions: Ideal for REST APIs.
+
+```java
+http.sessionManagement()
+    .sessionCreationPolicy(SessionCreationPolicy.STATELESS);  // For REST APIs
+```
+
+`CSRF Protection`:-Cross-Site Request Forgery (CSRF) protection is enabled by default in Spring Security Web. It prevents malicious websites from performing actions on behalf of authenticated users.For stateless REST APIs, CSRF is typically disabled as it's unnecessary in stateless contexts.
+`Cross-Origin Resource Sharing (CORS)` - Spring Security Web integrates with CORS to allow or restrict cross-origin requests.
+`Security Context` - The SecurityContext holds the authentication details for the currently authenticated user.The SecurityContext is stored in a ThreadLocal and managed by the SecurityContextPersistenceFilter.
+`Authentication Entry Point` - The authentication entry point is triggered when a user attempts to access a secured resource without being authenticated.
+
+```java
+// For form-based login
+http.formLogin()
+    .loginPage("/custom-login");
+
+// For stateless APIs (returning 401 Unauthorized):
+http.exceptionHandling()
+    .authenticationEntryPoint((request, response, authException) -> {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
+        });
+```
+
+`Custom Filters` - You can add custom filters to the filter chain to extend Spring Security Web's functionality.
+
+```java
+http.addFilterBefore(new CustomFilter(), UsernamePasswordAuthenticationFilter.class)
+```
+
+Spring Security Web is a powerful and flexible module for securing web applications. It builds on Spring Security Core to provide comprehensive security features, such as filter chains, session management, CSRF protection, and CORS support. Its modular design allows developers to easily customize and extend security configurations for any type of web application.
+
 ## Spring Security Architecture
 
 ```
-Client  ----> Filters ----> Authentication Manager ----- Authentication Provider -------> UserDetailsService <------- Storage
+Client  ----> Filters ----> Authentication Manager ----- Authentication Provider -------> UserDetailsService <------- Storage ie Database
 
 1. Client  ──(HTTP Request)──►  2. Filter (e.g., UsernamePasswordAuthenticationFilter)
                                       │
@@ -133,18 +177,6 @@ Some of the commonly used filters are:
 13. ExceptionTranslationFilter: Translates authentication exceptions to HTTP responses.
 14. FilterSecurityInterceptor: Protects web resources by enforcing the configured access control rules.
 
-`HttpSecurity`:- HttpSecurity is a fluent API for configuring web-based security. It allows you to define:
-
-1. URL access rules (e.g., public vs. protected URLs).
-2. Authentication mechanisms (e.g., form-based login, HTTP Basic authentication).
-3. CSRF protection.
-4. Session management policies.
-
-In Spring Security, HTTP filters delegate different responsibilities to an HTTP request. Furthermore, they generally manage each responsibility that must be applied to the request. The filters thus form a chain of responsibilities. A filter receives a request, executes its logic, and eventually delegates the request to the next filter in the chain
-Spring Security provides filter implementations that you add to the filter chain through customization, but you can also define custom filters.
-With the default implementation, you use the HTTP Basic authentication method, which allows you to rely on a username and password.
-You have the option to personalize the filter chain by inserting new filters preceding, following, or in place of current ones. By doing this, you can tailor not only the authentication process but also the complete treatment of requests and responses.
-
 `Implementing filters in the Spring Security architecture`:- The authentication filter intercepts the request and delegates authentication responsibility further to the authorization manager. If we want to execute certain logic before authentication, we do this by inserting a filter before the authentication filter.
 
 The filters in Spring Security architecture are typical HTTP filters. We can create filters by implementing the Filter interface from the jakarta.servlet package. As for any other HTTP filter, you need to override the doFilter() method to implement its logic. This method receives the ServletRequest, ServletResponse, and FilterChain as parameters:
@@ -164,19 +196,27 @@ You need to call the `httpBasic()` method of the HttpSecurity class if you want 
 
 You can define the same order value for two or more filters in the filter chain. In this case, the order in which those filters having the same order value are called is not defined.You might have multiple filters with the same order value in the chain. In this case, Spring Security doesn’t guarantee the order in which they are called.
 
-`HttpSecurity` - HttpSecurity object in Spring Security is specifically designed to allow you to configure and add security filters to your web application, enabling you to define how different parts of your application should be secured by applying various filter types for authentication, authorization, and other security checks.
+_HttpSecurity_:- HttpSecurity is a fluent API for configuring web-based security.In Spring Security, HTTP filters delegate different responsibilities to an HTTP request. Furthermore, they generally manage each responsibility that must be applied to the request. The filters thus form a chain of responsibilities. A filter receives a request, executes its logic, and eventually delegates the request to the next filter in the chain.
+Spring Security provides filter implementations that you add to the filter chain through customization, but you can also define custom filters.
+
+It allows you to define:
+
+1. URL access rules (e.g., public vs. protected URLs).
+2. Authentication mechanisms (e.g., form-based login, HTTP Basic authentication).
+3. CSRF protection.
+4. Session management policies.
+
+HttpSecurity object in Spring Security is specifically designed to allow you to configure and add security filters to your web application, enabling you to define how different parts of your application should be secured by applying various filter types for authentication, authorization, and other security checks.
+
 Key points about HttpSecurity and filters:
 
 1. Adding filters:- You use methods on the HttpSecurity object like addFilter() or dedicated methods for specific filter types (e.g., formLogin() which internally adds a form login filter) to add filters to the security chain.
 2. Filter chain:- When a request comes in, it will pass through the configured filters in the order they were added to the HttpSecurity object.
 3. Custom filters:- You can also create your own custom filters and add them to the HttpSecurity to implement specific security logic.
 
-It allows configuring web based security for specific http requests. By default it will be applied to all requests, but can be restricted using #requestMatcher(RequestMatcher) or other similar methods.
-
 Methods:-
 
-`headers`:- Adds the Security headers to the response.Returns the CorsConfigurer for customizations.
-This is activated by default when using EnableWebSecurity.Accepting the default provided by EnableWebSecurity or only invoking headers() without invoking additional methods on it, is the equivalent of:
+`headers`:- Adds the Security headers to the response.Returns the CorsConfigurer for customizations.This is activated by default when using EnableWebSecurity.Accepting the default provided by EnableWebSecurity or only invoking headers() without invoking additional methods on it.
 
 ```java
 @Bean
@@ -198,8 +238,7 @@ You can disable the headers using the following:
 
 ```java
 public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-                http
-                  .headers((headers) -> headers.disable());
+                http.headers((headers) -> headers.disable());
       return http.build();
 }
 ```
@@ -282,232 +321,11 @@ return http.build();
 ```
 
 `formLogin`:- Specifies to support form based authentication. If FormLoginConfigurer.loginPage(String) is not specified a default login page will be generated.
-
-```java
-http.formLogin(withDefaults());
-return http.build();
-```
-
-The configuration below demonstrates customizing the defaults.
-
-```java
-http.formLogin((formLogin) ->formLogin
-                .usernameParameter("username")
-                .passwordParameter("password")
-                .loginPage("/authentication/login")
-                .failureUrl("/authentication/login?failed")
-                .loginProcessingUrl("/authentication/login/process"));
-return http.build();
-```
-
 `httpBasic`:- Configures HTTP Basic authentication.
-
-```java
-http.httpBasic(withDefaults());
-return http.build();
-```
-
 `authenticationManager`:- Configure the default AuthenticationManager.
 `userDetailsService`:- Allows adding an additional UserDetailsService to be used
 
-## Core
-
-Core classes and interfaces related to user authentication and authorization, as well as the maintenance of a security context.
-
-AuthenticatedPrincipal- Representation of an authenticated Principal once an Authentication request has been successfully authenticated by the AuthenticationManager.authenticate(Authentication) method.
-Authentication - Represents the token for an authentication request or for an authenticated principal once the request has been processed by the AuthenticationManager.authenticate(Authentication) method.
-AuthenticationException- Abstract superclass for all exceptions related to an Authentication object being invalid for whatever reason.
-CredentialsContainer- Indicates that the implementing object contains sensitive data, which can be erased using the eraseCredentials method.
-GrantedAuthority - Represents an authority granted to an Authentication object.
-SpringSecurityCoreVersion- Internal class used for checking version compatibility in a deployed application.
-SpringSecurityMessageSource- The default MessageSource used by Spring Security.
-Transient - A marker for Authentications that should never be stored across requests, for example a bearer token authentication
-
-Authentication:- Represents the token for an authentication request or for an authenticated principal once the request has been processed by the AuthenticationManager.authenticate(Authentication) method.
-
-Once the request has been authenticated, the Authentication will usually be stored in a thread-local SecurityContext managed by the SecurityContextHolder by the authentication mechanism which is being used. An explicit authentication can be achieved, without using one of Spring Security's authentication mechanisms, by creating an Authentication instance and using the code:
-
-```java
- SecurityContext context = SecurityContextHolder.createEmptyContext();
- context.setAuthentication(anAuthentication);
- SecurityContextHolder.setContext(context);
-```
-
-Note that unless the Authentication has the authenticated property set to true, it will still be authenticated by any security interceptor (for method or web invocations) which encounters it.
-
-In most cases, the framework transparently takes care of managing the security context and authentication objects for you.
-
-**Spring Security modules**:- In Spring Security 3.0, the codebase has been sub-divided into separate jars which more clearly separate different functionalty areas and third-party dependencies.
-Spring Security 3.2 is divided into eleven modules:
-
-1. Core - spring-security-core.jar:- Contains core authentication and access-contol classes and interfaces, remoting support and basic provisioning APIs. Required by any application which uses Spring Security. Supports standalone applications, remote clients, method (service layer) security and JDBC user provisioning. Contains the top-level packages:
-
-- org.springframework.security.core
-- org.springframework.security.access
-- org.springframework.security.authentication
-- org.springframework.security.provisioning
-- org.springframework.security.remoting
-
-2. Web - spring-security-web.jar:- Contains filters and related web-security infrastructure code. Anything with a servlet API dependency.You'll need it if you require Spring Security web authentication services and URL-based access-control.The main package is org.springframework.security.web
-3. Config - spring-security-config.jar:- Contains the security namespace parsing code (and hence nothing that you are likely yo use directly in your application). You need it if you are using the Spring Security XML namespace for configuration.The main package is org.springframework.security.config
-4. LDAP - spring-security-ldap.jar:- LDAP authentication and provisioning code. Required if you need to use LDAP authentication or manage LDAP user entries. The top-level package is org.springframework.security.ldap.
-5. ACL - spring-security-acl.jar:- Specialized domain object ACL implementation. Used to apply security to specific domain object instances within your application. The top-level package is org.springframework.security.acls.
-6. CAS - spring-security-cas-client.jar:- Spring Security's CAS client integration. If you want to use Spring Security web authentication with a CAS single sign-on server. The top-level package is org.springframework.security.cas.
-7. OpenID - spring-security-openid.jar:- OpenID web authentication support. Used to authenticate users against an external OpenID server. org.springframework.security.openid. Requires OpenID4Java.
-
-ACL - Provides support for domain object security through access control lists(ACLs).
-Aspects - A small module providing support for AspectJ-based aspects instead of standard Spring AOP when using Spring Security annotations.
-CAS Client - Support for single sign-on authentication using Jasig’s Central Authentication Service (CAS).
-Configuration - Contains support for configuring Spring Security with XML and Java. (Java configuration support introduced in Spring Security 3.2.)
-Core - Provides the essential Spring Security library.
-Cryptography - Provides support for encryption and password encoding.
-LDAP - Provides support for LDAP-based authentication.
-OpenID - Contains support for centralized authentication with OpenID.
-Remoting - Provides integration with Spring Remoting.
-Tag Library - Spring Security’s JSP tag library.
-Web - Provides Spring Security’s filter-based web security support.
-
-At the least, you’ll want to include the Core and Configuration modules modules in your application’s classpath. Spring Security is often used to secure web applications.
-
-`Servlet Applications` - Spring Security integrates with the Servlet Container by using a standard Servlet Filter . This means it works with any application that runs in a Servlet Container. More concretely, you do not need to use Spring in your Servlet-based application to take advantage of Spring Security.
-
-- **Spring Security Web**:- The Spring Security Web module provides the integration of Spring Security with the web application layer. It includes components and features specifically designed for securing web-based applications by handling HTTP requests and responses. It builds upon the core Spring Security module to deliver web-specific functionality like filters, sessions, and URL-based security.
-- Features of Spring Security Web
-  1. Secures HTTP Endpoints: Protects web resources using URL patterns and request types.
-  2. Authentication and Authorization: Handles login, logout, and permission checks.
-  3. CSRF Protection: Guards against CSRF attacks.
-  4. Session Management: Supports session creation, fixation protection, and concurrency control.
-  5. Security Headers: Automatically includes headers like X-Frame-Options, X-Content-Type-Options, etc.
-  6. Customizable: Allows for custom login pages, filters, and access rules.
-  7. CORS Integration: Configurable cross-origin resource sharing for web applications.
-  8. OAuth2 Support: Integrates with third-party OAuth2 providers like Google and GitHub.
-
-Key Components of Spring Security Web:-
-
-- `Default Security Behavior`:- If no custom configuration is provided, Spring Security Web:
-  1. Protects all URLs by requiring authentication.
-  2. Provides a default login page.
-  3. Enables CSRF protection.
-  4. Includes basic security headers.
-
-- `WebSecurityConfigurerAdapter (Deprecated)`:- Before Spring Security 5.7.0, developers extended WebSecurityConfigurerAdapter to customize web security. This approach has been deprecated and replaced with a more modular bean-based configuration using SecurityFilterChain.
-
-Old style (deprecated):
-
-```java
-@Configuration
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        http
-            .authorizeRequests()
-                .antMatchers("/public/**").permitAll()
-                .anyRequest().authenticated()
-                .and()
-            .formLogin();
-    }
-}
-```
-
-New style:
-
-```java
-@Configuration
-public class SecurityConfig {
-
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .authorizeRequests()
-                .antMatchers("/public/**").permitAll()
-                .anyRequest().authenticated()
-                .and()
-            .formLogin();
-        return http.build();
-    }
-}
-```
-
-- `Session Management`:- Spring Security Web allows you to manage session behavior:
-  1. Session Fixation Protection: Replaces the session ID after successful login.
-  2. Concurrent Session Control: Restricts the number of active sessions per user.
-  3. Stateless Sessions: Ideal for REST APIs.
-
-Example:
-
-```java
-http.sessionManagement()
-    .sessionCreationPolicy(SessionCreationPolicy.STATELESS);  // For REST APIs
-```
-
-- `CSRF Protection`:-Cross-Site Request Forgery (CSRF) protection is enabled by default in Spring Security Web. It prevents malicious websites from performing actions on behalf of authenticated users.
-
-To disable CSRF (not recommended for production):
-
-```java
-http.csrf().disable();
-```
-
-For stateless REST APIs, CSRF is typically disabled as it's unnecessary in stateless contexts.
-
-- `Security Context` - The SecurityContext holds the authentication details for the currently authenticated user.The SecurityContext is stored in a ThreadLocal and managed by the SecurityContextPersistenceFilter.
-  Example of accessing the SecurityContext:
-
-```java
-Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-System.out.println("Authenticated user: " + auth.getName());
-```
-
-- `Authentication Entry Point` - The authentication entry point is triggered when a user attempts to access a secured resource without being authenticated.
-
-For form-based login:
-
-```java
-http.formLogin()
-    .loginPage("/custom-login");
-```
-
-For stateless APIs (returning 401 Unauthorized):
-
-```java
-    http.exceptionHandling()
-        .authenticationEntryPoint((request, response, authException) -> {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
-        });
-```
-
-- `Custom Filters` - You can add custom filters to the filter chain to extend Spring Security Web's functionality.
-
-Example:
-
-```java
-@Bean
-public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    http
-        .addFilterBefore(new CustomFilter(), UsernamePasswordAuthenticationFilter.class)
-        .authorizeRequests()
-        .anyRequest().authenticated();
-    return http.build();
-}
-```
-
-- `Cross-Origin Resource Sharing (CORS)` - Spring Security Web integrates with CORS to allow or restrict cross-origin requests.
-
-Example:
-
-```java
-http.cors().configurationSource(request -> {
-    CorsConfiguration config = new CorsConfiguration();
-    config.addAllowedOrigin("http://example.com");
-    config.addAllowedMethod("*");
-    config.addAllowedHeader("*");
-    return config;
-});
-```
-
-Spring Security Web is a powerful and flexible module for securing web applications. It builds on Spring Security Core to provide comprehensive security features, such as filter chains, session management, CSRF protection, and CORS support. Its modular design allows developers to easily customize and extend security configurations for any type of web application.
-
-## SERVER
+_SERVER_
 
 1. SecurityWebFilterChain - Defines a filter chain which is capable of being matched against a ServerWebExchange in order to decide whether it applies to that request.
 2. ServerAuthenticationEntryPoint - Used to request authentication
@@ -554,6 +372,52 @@ _Authentication Mechanisms_:-
 
 **Servlet Authentication Architecture** -
 
+```
+                            (Servlet cont -> Sprng Bridge)
+Client ──(HTTP Request)──---► DelegatingFilterProxy ──► FilterChainProxy ──► SecurityFilterChain ──► AuthenticationFilter (UsernamePassword / Basic / Custom JWT Auth Filter)
+                                                                                                         | • Extracts credentials/token from HTTP request
+                                                                                                         | • Builds unauthenticated Token (isAuthenticated = false)
+                                                                                                         │
+                                                                                         (Creates Unauthenticated Token)
+                                                                                                         │
+                                                                                                         ▼
+                                                                                          ProviderManager (AuthenticationManager)
+                                                                                                         │
+                                                                                               (Loops & Delegates)
+                                                                                                         │
+                                                                                                         ▼
+                                                                                              AuthenticationProvider
+                                                                                                                                                                                                                                                                                              ┌───────────┴───────────┐
+                                                                                              ▼                       ▼
+                                                                                         UserDetailsService       PasswordEncoder
+                                                                                        (Queries DB / Storage)  (Verifies raw vs hashed)
+                                                                                              │                       │
+                                                                                              ▼                       │
+                                                                                       10. UserDetails                │
+                                                                                       (User + Roles + Hash)          │
+                                                                                              └───────────┬───────────┘
+                                                                                                        │
+                                                                      ┌─────────────────────────────────┴─────────────────────────────────┐
+                                                                       ▼ [FAILURE: NOT AUTHENTICATED]                                      ▼ [SUCCESS: AUTHENTICATED]
+                                                           Throws AuthenticationException                                      Returns Authenticated Token
+                                                           ProviderManager (Checks Parent)                                     ProviderManager (Erases Credentials)
+                                                           SecurityContextHolder (Clears Context)                              SessionAuthenticationStrategy
+                                                           RememberMeServices (loginFail)                                      SecurityContextHolder (Saves Context)
+                                                           AuthenticationFailureHandler                                        SecurityContextRepository (Saves Session)
+                                                           AuthenticationEntryPoint (if unauth entry)                          RememberMeServices (loginSuccess)
+                                                           Client ◄── (HTTP 401 / 302 Redirect)                                ApplicationEventPublisher
+                                                                                                                               AuthenticationSuccessHandler
+                                                                                                                                           │
+                                                                                                                                           ▼
+                                                                                                                                  AuthorizationFilter
+                                                                                                                                           │
+                                                                                                                   ┌───────────────────────┴───────────────────────┐
+                                                                                                                   ▼ [FORBIDDEN]                                   ▼ [AUTHORIZED]
+                                                                                                           AccessDeniedHandler                             DispatcherServlet
+                                                                                                           Client ◄── (HTTP 403)                           @RestController / Service
+                                                                                                                                                           Client ◄── (HTTP 200 OK)
+```
+
 `SecurityContextHolder` - The SecurityContextHolder is where Spring Security stores the details of who is authenticated.
 `SecurityContext` - is obtained from the SecurityContextHolder and contains the Authentication of the currently authenticated user.
 `Authentication` - Can be the input to AuthenticationManager to provide the credentials a user has provided to authenticate or the current user from the SecurityContext.
@@ -584,9 +448,44 @@ Object principal = authentication.getPrincipal();
 Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
 ```
 
-_SecurityContext_ - The SecurityContext is obtained from the SecurityContextHolder. The SecurityContext contains an Authentication object.
+_SecurityContext_ - The SecurityContext is obtained from the SecurityContextHolder. The SecurityContext contains an Authentication object.Once the AuthenticationManager completes the authentication process successfully, it stores the Authentication instance for the rest of the request. The instance storing the Authentication object is called the security context.
 
-_Authentication_:- The Authentication interface serves two main purposes within Spring Security:
+The security context of Spring Security is described by the SecurityContext interface
+
+```java
+public interface SecurityContext extends Serializable {
+  Authentication getAuthentication();
+  void setAuthentication(Authentication authentication);
+}
+```
+
+The primary responsibility of the Security­ Context is to store the Authentication object.
+Spring Security offers three strategies to manage the Security­ Context with an object in the role of a manager. It’s named the SecurityContextHolder:
+
+1. MODE_THREADLOCAL—Allows each thread to store its own details in the security context. In a thread-per-request web application, this is a common approach, as
+   each request has an individual thread.
+2. MODE_INHERITABLETHREADLOCAL—Similar to MODE_THREADLOCAL, but it also instructs Spring Security to copy the security context to the next thread in case of
+   an asynchronous method. This way, we can say that the new thread running the @Async method inherits the security context. The @Async annotation is used with
+   methods to instruct Spring to call the annotated method on a separate thread.
+3. MODE_GLOBAL—Makes all the threads of the application see the same security context instance.
+
+`Using a holding strategy for the security context`:- The first strategy for managing the security context is the MODE_THREADLOCAL strategy, and it is also the default for managing the security context used by Spring Security.
+With this strategy, Spring Security uses ThreadLocal to manage the context. ThreadLocal is an implementation provided by the JDK. This implementation works as a collection of data but ensures that each thread of the application can only see the data stored in its dedicated part of the collection. This way, each request has access to its security context. No thread will have access to another’s ThreadLocal. That means that in a web application, each request can see only its own security context. We could say that this is also what you generally want to have for a backend web application.
+
+Being the default strategy for managing the security context, this process does not need to be explicitly configured. Just ask for the security context from the holder using the static getContext() method wherever you need it after the end of the authentication process.From the security context, you can further get the Authentication object, which stores the details about the authenticated entity.
+A security context is usually associated with the current execution thread for the duration of the request, making the authentication information it contains available throughout all the layers of an application.
+
+The SecurityContext can be accessed at any point by calling the SecurityContextHolder.
+
+- SecurityContext:- Interface defining the minimum security information associated with the current thread of execution.The security context is stored in a SecurityContextHolder.
+  1. Authentication getAuthentication() - Obtains the currently authenticated principal, or an authentication request token.
+  2. void setAuthentication(Authentication authentication) - Changes the currently authenticated principal, or removes the authentication information.
+
+- SecurityContextHolder:- Associates a given SecurityContext with the current execution thread.This class provides a series of static methods that delegate to an instance of SecurityContextHolderStrategy. The purpose of the class is to provide a convenient way to specify the strategy that should be used for a given JVM. This is a JVM-wide setting, since everything in this class is static to facilitate ease of use in calling code.
+- To specify which strategy should be used, you must provide a mode setting. A mode setting is one of the three valid MODE\_ settings defined as static final fields, or a fully qualified classname to a concrete implementation of SecurityContextHolderStrategy that provides a public no-argument constructor.
+- There are two ways to specify the desired strategy mode String. The first is to specify it via the system property keyed on SYSTEM_PROPERTY. The second is to call setStrategyName(String) before using the class. If neither approach is used, the class will default to using MODE_THREADLOCAL, which is backwards compatible, has fewer JVM incompatibilities and is appropriate on servers (whereas MODE_GLOBAL is definitely inappropriate for server use).
+
+_Authentication_:- The Authentication interface represents the authentication request event and holds the details of the entity that requests access to the application. You can use the information related to the authentication request event during and after the authentication process. The user requesting access to the application is called a principal. The Authentication interface serves two main purposes within Spring Security:
 
 1. An input to AuthenticationManager to provide the credentials a user has provided to authenticate. When used in this scenario, isAuthenticated() returns false.
 2. Represent the currently authenticated user. You can obtain the current Authentication from the SecurityContext.
@@ -598,8 +497,6 @@ The Authentication contains:
 - authorities: The GrantedAuthority instances are high-level permissions the user is granted. Two examples are roles and scopes.
 
 It is also equipped with a AdditionalRequiredFactorsBuilder that allows you to mutate an existing Authentication instance and potentially merge it with another. This is useful in scenarios like taking the authorities from one authentication step, like form login, and applying them to another, like one-time-token login
-
-`Representing the request during authentication`:- Authentication is one of the essential interfaces involved in the process with the same name. The Authentication interface represents the authentication request event and holds the details of the entity that requests access to the application. You can use the information related to the authentication request event during and after the authentication process. The user requesting access to the application is called a principal.
 
 The Authentication agreement extends the Principal agreement. It introduces additional stipulations, such as the necessity for a password or the option to provide further specifics regarding the authentication request. Certain aspects, such as the array of authorities, are specific to Spring Security.
 The Authentication contract in Spring Security not only represents a principal, but it also adds information on whether the authentication process finishes, as well as a collection of authorities. The fact that this contract was designed to extend the Principal contract from Java Security is a plus in terms of compatibility with implementations of other frameworks and applications. This flexibility allows for more facile migrations to Spring Security from applications that implement authentication in another fashion.
@@ -623,7 +520,7 @@ public interface Authentication extends Principal, Serializable {
 }
 ````
 
-1. isAuthenticated()—Returns true if the authentication process ends or false if the authentication process is still in progress
+1. isAuthenticated()—Returns true if the authentication process ends or false if the authentication process is still in progress.
 2. getCredentials()—Returns a password or any secret used in the authentication process
 3. getAuthorities()—Returns a collection of granted authorities for the authenticated request.
 4. getDetails() - Stores additional details about the authentication request. These might be an IP address, certificate serial number etc.
@@ -636,9 +533,22 @@ Usually, the GrantedAuthority objects are application-wide permissions. They are
 _AuthenticationManager_:- AuthenticationManager is the API that defines how Spring Security’s Filters perform authentication. The Authentication that is returned is then set on the SecurityContextHolder by the controller (that is, by Spring Security’s Filters instances) that invoked the AuthenticationManager. If you are not integrating with Spring Security’s Filters instances, you can set the SecurityContextHolder directly and are not required to use an AuthenticationManager.
 Processes an Authentication request
 
+- AuthenticationManager - This is a functional interface and can therefore be used as the assignment target for a lambda expression or method reference.Processes an Authentication request.
+  - Authentication authenticate(Authentication authentication) - Attempts to authenticate the passed Authentication object, returning a fully populated Authentication object (including granted authorities) if successful.
+    An AuthenticationManager must honour the following contract concerning exceptions:
+  1. A DisabledException must be thrown if an account is disabled and the AuthenticationManager can test for this state.
+  2. A LockedException must be thrown if an account is locked and the AuthenticationManager can test for account locking.
+  3. A BadCredentialsException must be thrown if incorrect credentials are presented. Whilst the above exceptions are optional, an AuthenticationManager must always test credentials.
+
+Exceptions should be tested for and if applicable thrown in the order expressed above (i.e. if an account is disabled or locked, the authentication request is immediately rejected and the credentials testing process is not performed). This prevents credentials being tested against disabled or locked accounts.
+Implementing class include ObservationAuthenticationManager, ProviderManager.
+
 While the implementation of AuthenticationManager could be anything, the most common implementation is ProviderManager.
 
 _ProviderManager_:- ProviderManager is the most commonly used implementation of AuthenticationManager. ProviderManager delegates to a List of AuthenticationProvider instances. Each AuthenticationProvider has an opportunity to indicate that authentication should be successful, fail, or indicate it cannot make a decision and allow a downstream AuthenticationProvider to decide. If none of the configured AuthenticationProvider instances can authenticate, authentication fails with a ProviderNotFoundException, which is a special AuthenticationException that indicates that the ProviderManager was not configured to support the type of Authentication that was passed into it.
+
+- ProviderManager:- Iterates an Authentication request through a list of AuthenticationProviders.AuthenticationProviders are usually tried in order until one provides a non-null response. A non-null response indicates the provider had authority to decide on the authentication request and no further providers are tried. If a subsequent provider successfully authenticates the request, the earlier authentication exception is disregarded and the successful authentication will be used. If no subsequent provider provides a non-null response, or a new AuthenticationException, the last AuthenticationException received will be used. If no provider returns a non-null response, or indicates it can even process an Authentication, the ProviderManager will throw a ProviderNotFoundException. A parent AuthenticationManager can also be set, and this will also be tried if none of the configured providers can perform the authentication. This is intended to support namespace configuration options though and is not a feature that should normally be required.
+- The exception to this process is when a provider throws an AccountStatusException, in which case no further providers in the list will be queried. Post-authentication, the credentials will be cleared from the returned Authentication object, if it implements the CredentialsContainer interface. This behaviour can be controlled by modifying the eraseCredentialsAfterAuthentication property.
 
 ```
 ProviderManager  ----> Authentication Providers
@@ -708,35 +618,10 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 }
 ```
 
+_AuthenticationProvider_:- Indicates a class can process a specific Authentication implementation.You can inject multiple AuthenticationProvider instances into ProviderManager. Each AuthenticationProvider performs a specific type of authentication. For example, DaoAuthenticationProvider supports username/password-based authentication, while JwtAuthenticationProvider supports authenticating a JWT token.
+It is responsible for the logic of authentication. The AuthenticationProvider is where you find the conditions and instructions that decide whether to authenticate a request. The component that delegates this responsibility to the AuthenticationProvider is the AuthenticationManager, which receives the request from the HTTP filter layer.
+
 The AuthenticationProvider enacts a tailored authentication procedure. It confirms the authentication request by retrieving user details through a specific UserDetailsService implementation, and it validates the password using a PasswordEncoder if the password is correct. If the user is not found or the password is inaccurate, the AuthenticationProvider will raise an AuthenticationException.
-
-- AuthenticationProvider:- Indicates a class can process a specific Authentication implementation.Implementing class includes DaoAuthenticationProvider, JaasAuthenticationProvider, JwtAuthenticationProvider,LdapAuthenticationProvider, OAuth2AuthorizationCodeAuthenticationProvider, OAuth2LoginAuthenticationProvider, OidcAuthorizationCodeAuthenticationProvider, OneTimeTokenAuthenticationProvider
-  1. In-Memory Authentication:- Useful for simple applications or testing
-  2. Database Authentication:- Authenticate using relational database
-  3. LDAP Authentication:- Authentiate users against LDAP directory.
-  4. OAuth2 and JWT:- For token-based authentication,Spring Security integrates with OAuth2 and supports JWTs for stateless application.
-
-To plug in the new implementation of the AuthenticationProvider, we define a SecurityFilterChain bean.
-
-```java
-@Configuration
-public class ProjectConfig {
-  private final AuthenticationProvider authenticationProvider;
-
-  @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    http.httpBasic(Customizer.withDefaults());
-    http.authenticationProvider(authenticationProvider);
-    http.authorizeHttpRequests(c -> c.anyRequest().authenticated());
-
-    return http.build();
-}
-// Omitted code
-}
-```
-
-_AuthenticationProvider_:- Indicates a class can process a specific Authentication implementation.
-The `AuthenticationProvider` layer is responsible for the logic of authentication. The AuthenticationProvider is where you find the conditions and instructions that decide whether to authenticate a request. The component that delegates this responsibility to the AuthenticationProvider is the AuthenticationManager, which receives the request from the HTTP filter layer.
 
 The authentication process has only two possible results:-
 
@@ -746,7 +631,7 @@ The authentication process has only two possible results:-
 An application may require various methods of authentication implementation. Although a username and password suffice for most situations, there are instances where the process of authenticating a user may be more complex.A framework usually provides a set of the most used implementations, but of course, it cannot cover all the possible options.
 In terms of Spring Security, you can use the AuthenticationProvider contract to define any custom authentication logic.
 
-The AuthenticationProvider in Spring Security takes care of the authentication logic. The default implementation of the AuthenticationProvider interface delegates the responsibility of finding the system’s user to a UserDetailsService. It uses the PasswordEncoder as well for password management in the authentication process.
+The default implementation of the AuthenticationProvider interface delegates the responsibility of finding the system’s user to a UserDetailsService. It uses the PasswordEncoder as well for password management in the authentication process.
 
 ```java
 public interface AuthenticationProvider {
@@ -778,14 +663,20 @@ The AuthenticationManager delegates to one of the available authentication provi
 If none of the AuthenticationProvider objects recognize the Authentication or any of them rejects it, the result is an AuthenticationException.
 The alternative scenario where one of the Authentication­ rovider objects recognizes the Authentication but decides it’s not valid. In this case, the result will be an AuthenticationException that ends up as a 401 Unauthorized HTTP status in the HTTP response in a web app.
 
-<!--
-`DaoAuthenticationProvider` - An AuthenticationProvider implementation that retrieves user details from a UserDetailsService.Used by Form Login,Basic Auth,Digest Auth,Programmatic login.
-Methods:-
+Implementing class includes DaoAuthenticationProvider, JaasAuthenticationProvider, JwtAuthenticationProvider,LdapAuthenticationProvider, OAuth2AuthorizationCodeAuthenticationProvider, OAuth2LoginAuthenticationProvider, OidcAuthorizationCodeAuthenticationProvider, OneTimeTokenAuthenticationProvider
 
-1. setPasswordEncoder(PasswordEncoder passwordEncoder) - Sets the PasswordEncoder instance to be used to encode and validate passwords. If not set, the password will be compared using PasswordEncoderFactories.createDelegatingPasswordEncoder()
-2. setUserDetailsPasswordService(UserDetailsPasswordService userDetailsPasswordService)
-3. setUserDetailsService(UserDetailsService userDetailsService)
-4. public void setCompromisedPasswordChecker(CompromisedPasswordChecker compromisedPasswordChecker) - Sets the CompromisedPasswordChecker to be used before creating a successful authentication. Defaults to null.
+1. `DaoAuthenticationProvider` - An AuthenticationProvider implementation that retrieves user details from a UserDetailsService.Used by Form Login,Basic Auth,Digest Auth,Programmatic login.
+2. `JwtAuthenticationProvider`:- An AuthenticationProvider implementation of the Jwt-encoded Bearer Tokens for protecting OAuth 2.0 Resource Servers.This AuthenticationProvider is responsible for decoding and verifying a Jwt-encoded access token, returning its claims set as part of the Authentication statement.Used by bearer token authentication with Spring security OAuth2 Resource server.
+   Scopes are translated into GrantedAuthoritys according to the following algorithm: 1. If there is a "scope" or "scp" attribute, then if a String, then split by spaces and return, or if a Collection, then simply return 2. Take the resulting Collection of Strings and prepend the "SCOPE\_" keyword, adding as GrantedAuthoritys.
+3. `JaasAuthenticationProvider`:- An AuthenticationProvider implementation that retrieves user details from a JAAS login configuration.This AuthenticationProvider is capable of validating UsernamePasswordAuthenticationToken requests contain the correct username and password.
+   This implementation is backed by a JAAS configuration. The loginConfig property must be set to a given JAAS configuration file. This setter accepts a Spring Resource instance. It should point to a JAAS configuration file containing an index matching the loginContextName property.
+4. `OAuth2LoginAuthenticationProvider`:- An implementation of an AuthenticationProvider for OAuth 2.0 Login, which leverages the OAuth 2.0 Authorization Code Grant Flow. This AuthenticationProvider is responsible for authenticating an Authorization Code credential with the Authorization Server's Token Endpoint and if valid, exchanging it for an Access Token credential.
+   It will also obtain the user attributes of the End-User (Resource Owner) from the UserInfo Endpoint using an OAuth2UserService, which will create a Principal in the form of an OAuth2User. The OAuth2User is then associated to the OAuth2LoginAuthenticationToken to complete the authentication.
+5. `RememberMeAuthenticationProvider`:- An AuthenticationProvider implementation that validates RememberMeAuthenticationTokens.To be successfully validated, the RememberMeAuthenticationToken.getKeyHash() must match this class' getKey(). Used by Apps with remember-me cookies.
+6. `AnonymousAuthenticationProvider`:- Assign anonymous Authentication when no authentication exists.Used by apps that allows anonymous access.
+7. `LdapAuthenticationProvider`:- Authenticate against LDAP/Active Directory.Used by Enterprise LDAP authentication.
+8. `In-Memory Authentication`:- Useful for simple applications or testing
+9. `LDAP Authentication`:- Authentiate users against LDAP directory.
 
 ```java
 @Bean
@@ -801,116 +692,24 @@ public AuthenticationManager authenticationManager(UserDetailsService userDetail
 }
 ```
 
-`JwtAuthenticationProvider`:- An AuthenticationProvider implementation of the Jwt-encoded Bearer Tokens for protecting OAuth 2.0 Resource Servers.This AuthenticationProvider is responsible for decoding and verifying a Jwt-encoded access token, returning its claims set as part of the Authentication statement.Used by bearer token authentication with Spring security OAuth2 Resource server.
-
-Scopes are translated into GrantedAuthoritys according to the following algorithm: 1. If there is a "scope" or "scp" attribute, then if a String, then split by spaces and return, or if a Collection, then simply return 2. Take the resulting Collection of Strings and prepend the "SCOPE_" keyword, adding as GrantedAuthoritys.
-
-
-`JaasAuthenticationProvider`:- An AuthenticationProvider implementation that retrieves user details from a JAAS login configuration.This AuthenticationProvider is capable of validating UsernamePasswordAuthenticationToken requests contain the correct username and password.
-This implementation is backed by a JAAS configuration. The loginConfig property must be set to a given JAAS configuration file. This setter accepts a Spring Resource instance. It should point to a JAAS configuration file containing an index matching the loginContextName property.
-
-1. afterPropertiesSet() - Validates the required properties are set.
-2. setLoginConfig(org.springframework.core.io.Resource loginConfig) - Set the JAAS login configuration file.
-3. setRefreshConfigurationOnStartup(boolean refresh) - If set, a call to Configuration#refresh() will be made by #configureJaas(Resource) method.
-4. configureJaas(org.springframework.core.io.Resource loginConfig) - Hook method for configuring Jaas.
-
-`OAuth2LoginAuthenticationProvider`:- An implementation of an AuthenticationProvider for OAuth 2.0 Login, which leverages the OAuth 2.0 Authorization Code Grant Flow. This AuthenticationProvider is responsible for authenticating an Authorization Code credential with the Authorization Server's Token Endpoint and if valid, exchanging it for an Access Token credential.
-It will also obtain the user attributes of the End-User (Resource Owner) from the UserInfo Endpoint using an OAuth2UserService, which will create a Principal in the form of an OAuth2User. The OAuth2User is then associated to the OAuth2LoginAuthenticationToken to complete the authentication.
-
-1. authenticate(Authentication authentication) - Performs authentication with the same contract as AuthenticationManager.authenticate(Authentication) .
-2. setAuthoritiesMapper(GrantedAuthoritiesMapper authoritiesMapper) - Sets the GrantedAuthoritiesMapper used for mapping OAuth2AuthenticatedPrincipal.getAuthorities() to a new set of authorities which will be associated to the OAuth2LoginAuthenticationToken.
-3. supports(Class<?> authentication) - Returns true if this AuthenticationProvider supports the indicated Authentication object.
-
-`RememberMeAuthenticationProvider`:- An AuthenticationProvider implementation that validates RememberMeAuthenticationTokens.To be successfully validated, the RememberMeAuthenticationToken.getKeyHash() must match this class' getKey().
-Used by Apps with remember-me cookies.
-
-`AnonymousAuthenticationProvider`:- Assign anonymous Authentication when no authentication exists.Used by apps that allows anonymous access.
-`LdapAuthenticationProvider`:- Authenticate against LDAP/Active Directory.Used by Enterprise LDAP authentication.
-
-
-Core classes and interfaces related to user authentication, which are used throughout Spring Security.
-Of key importance is the AuthenticationManager and its default implementation ProviderManager, which maintains a list AuthenticationProviders to which it delegates authentication requests.
-
-- AuthenticationManager - This is a functional interface and can therefore be used as the assignment target for a lambda expression or method reference.Processes an Authentication request.
-  - Authentication authenticate(Authentication authentication) - Attempts to authenticate the passed Authentication object, returning a fully populated Authentication object (including granted authorities) if successful.
-An AuthenticationManager must honour the following contract concerning exceptions:
-  1. A DisabledException must be thrown if an account is disabled and the AuthenticationManager can test for this state.
-  2. A LockedException must be thrown if an account is locked and the AuthenticationManager can test for account locking.
-  3. A BadCredentialsException must be thrown if incorrect credentials are presented. Whilst the above exceptions are optional, an AuthenticationManager must always test credentials.
-
-Exceptions should be tested for and if applicable thrown in the order expressed above (i.e. if an account is disabled or locked, the authentication request is immediately rejected and the credentials testing process is not performed). This prevents credentials being tested against disabled or locked accounts.
-Implementing class include ObservationAuthenticationManager, ProviderManager.
-
-- AuthenticationProvider:- Indicates a class can process a specific Authentication implementation.Implementing class includes DaoAuthenticationProvider, JaasAuthenticationProvider, JwtAuthenticationProvider,LdapAuthenticationProvider, OAuth2AuthorizationCodeAuthenticationProvider, OAuth2LoginAuthenticationProvider, OidcAuthorizationCodeAuthenticationProvider, OneTimeTokenAuthenticationProvider
-  1. In-Memory Authentication:- Useful for simple applications or testing
-  2. Database Authentication:- Authenticate using relational database
-  3. LDAP Authentication:- Authentiate users against LDAP directory.
-  4. OAuth2 and JWT:- For token-based authentication,Spring Security integrates with OAuth2 and supports JWTs for stateless application.
-
-- ProviderManager:- Iterates an Authentication request through a list of AuthenticationProviders.AuthenticationProviders are usually tried in order until one provides a non-null response. A non-null response indicates the provider had authority to decide on the authentication request and no further providers are tried. If a subsequent provider successfully authenticates the request, the earlier authentication exception is disregarded and the successful authentication will be used. If no subsequent provider provides a non-null response, or a new AuthenticationException, the last AuthenticationException received will be used. If no provider returns a non-null response, or indicates it can even process an Authentication, the ProviderManager will throw a ProviderNotFoundException. A parent AuthenticationManager can also be set, and this will also be tried if none of the configured providers can perform the authentication. This is intended to support namespace configuration options though and is not a feature that should normally be required.
-- The exception to this process is when a provider throws an AccountStatusException, in which case no further providers in the list will be queried. Post-authentication, the credentials will be cleared from the returned Authentication object, if it implements the CredentialsContainer interface. This behaviour can be controlled by modifying the eraseCredentialsAfterAuthentication property. -->
-
-**The SecurityContext**
-
-Once the AuthenticationManager completes the authentication process successfully, it stores the Authentication instance for the rest of the request. The instance storing the Authentication object is called the security context.
-
-The security context of Spring Security is described by the SecurityContext interface
+To plug in the new implementation of the AuthenticationProvider, we define a SecurityFilterChain bean.
 
 ```java
-public interface SecurityContext extends Serializable {
-  Authentication getAuthentication();
-  void setAuthentication(Authentication authentication);
+@Configuration
+public class ProjectConfig {
+  private final AuthenticationProvider authenticationProvider;
+
+  @Bean
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http.httpBasic(Customizer.withDefaults());
+    http.authenticationProvider(authenticationProvider);
+    http.authorizeHttpRequests(c -> c.anyRequest().authenticated());
+
+    return http.build();
+}
+// Omitted code
 }
 ```
-
-The primary responsibility of the Security­ Context is to store the Authentication object.
-Spring Security offers three strategies to manage the Security­ Context with an object in the role of a manager. It’s named the SecurityContextHolder:
-
-1. MODE_THREADLOCAL—Allows each thread to store its own details in the security context. In a thread-per-request web application, this is a common approach, as
-   each request has an individual thread.
-2. MODE_INHERITABLETHREADLOCAL—Similar to MODE_THREADLOCAL, but it also instructs Spring Security to copy the security context to the next thread in case of
-   an asynchronous method. This way, we can say that the new thread running the @Async method inherits the security context. The @Async annotation is used with
-   methods to instruct Spring to call the annotated method on a separate thread.
-3. MODE_GLOBAL—Makes all the threads of the application see the same security context instance.
-
-`Using a holding strategy for the security context`:- The first strategy for managing the security context is the MODE_THREADLOCAL strategy, and it is also the default for managing the security context used by Spring Security.
-With this strategy, Spring Security uses ThreadLocal to manage the context. ThreadLocal is an implementation provided by the JDK. This implementation works as a collection of data but ensures that each thread of the application can only see the data stored in its dedicated part of the collection. This way, each request has access to its security context. No thread will have access to another’s ThreadLocal. That means that in a web application, each request can see only its own security context. We could say that this is also what you generally want to have for a backend web application.
-
-Being the default strategy for managing the security context, this process does not need to be explicitly configured. Just ask for the security context from the holder using the static getContext() method wherever you need it after the end of the authentication process.From the security context, you can further get the
-Authentication object, which stores the details about the authenticated entity.
-
-```java
-@GetMapping("/")
-public String home(){
-  SecurityContext context = SecurityContextHolder.getContext();
-  Authentication a = context.getAuthentication();
-
-  return a.getName();
-}
-```
-
-Obtaining the authentication from the context is even more comfortable at the endpoint level, as Spring knows to inject it directly into the method parameters. You
-don’t need to refer every time to the SecurityContextHolder class explicitly.
-
-```java
-@GetMapping("/")
-public String home(Authentication a){
-
-  return a.getName();
-}
-```
-
-A security context is usually associated with the current execution thread for the duration of the request, making the authentication information it contains available throughout all the layers of an application.
-
-The SecurityContext can be accessed at any point by calling the SecurityContextHolder.
-
-- SecurityContext:- Interface defining the minimum security information associated with the current thread of execution.The security context is stored in a SecurityContextHolder.
-  1. Authentication getAuthentication() - Obtains the currently authenticated principal, or an authentication request token.
-  2. void setAuthentication(Authentication authentication) - Changes the currently authenticated principal, or removes the authentication information.
-
-- SecurityContextHolder:- Associates a given SecurityContext with the current execution thread.This class provides a series of static methods that delegate to an instance of SecurityContextHolderStrategy. The purpose of the class is to provide a convenient way to specify the strategy that should be used for a given JVM. This is a JVM-wide setting, since everything in this class is static to facilitate ease of use in calling code.
-- To specify which strategy should be used, you must provide a mode setting. A mode setting is one of the three valid MODE\_ settings defined as static final fields, or a fully qualified classname to a concrete implementation of SecurityContextHolderStrategy that provides a public no-argument constructor.
-- There are two ways to specify the desired strategy mode String. The first is to specify it via the system property keyed on SYSTEM_PROPERTY. The second is to call setStrategyName(String) before using the class. If neither approach is used, the class will default to using MODE_THREADLOCAL, which is backwards compatible, has fewer JVM incompatibilities and is appropriate on servers (whereas MODE_GLOBAL is definitely inappropriate for server use).
 
 **Username/Password Authentication** - One of the most common ways to authenticate a user is by validating a username and password. Spring Security provides comprehensive support for authenticating with a username and password.
 
@@ -954,24 +753,24 @@ By default, Spring Security form login is enabled. However, as soon as any servl
 
 ```java
 public SecurityFilterChain filterChain(HttpSecurity http) {
-	http
-		.formLogin(withDefaults());
-	// ...
+	http.formLogin(withDefaults());
 }
 ```
 
 In the preceding configuration, Spring Security renders a default login page. Most production applications require a custom login form.
 
 ```java
-public SecurityFilterChain filterChain(HttpSecurity http) {
-	http
-		.formLogin((form) -> form
-			.loginPage("/login")
-			.permitAll()
-		);
-	// ...
-}
+http.formLogin((formLogin) ->formLogin
+                .usernameParameter("username")
+                .passwordParameter("password")
+                .loginPage("/authentication/login")
+                .failureUrl("/authentication/login?failed")
+                .loginProcessingUrl("/authentication/login/process"));
+return http.build();
 ```
+
+Even with the minimal configuration, Spring Security has already configured a login form, as well as a log-out page for your project.You can access the /logout path, and this should redirect you to a log-out page
+The formLogin() method returns an object of type FormLoginConfigurer<HttpSecurity>, which allows us to work on customizations.
 
 _HTTP Basic authentications_ -
 
@@ -983,14 +782,13 @@ The default HTTP Basic Auth Provider will suppress both Response body and WWW-Au
 When a client receives the WWW-Authenticate header, it knows it should retry with a username and password.
 
 ```
-BasicAuthenticationFilter  ---- UsernamePasswordAuthenticationToken -------------> AuthenticationManager
-                                                                                              |
-                                                                                              |
-                                                                            ┌─────────────────┴─────────────────┐
-                                                                            ▼ [FAILURE]                         ▼ [SUCCESS]
-                                                                        SecurityContextHolder               SecurityContextHolder
-                                                                        RememberMeServices                  RememberMeServices
-                                                                        AuthenticationEntryPoint            Continue Application
+BasicAuthenticationFilter ---- UsernamePasswordAuthenticationToken -------------> AuthenticationManager
+                                                                                        |
+                                                                      ┌─────────────────┴─────────────────┐
+                                                                      ▼ [FAILURE]                         ▼ [SUCCESS]
+                                                                  SecurityContextHolder             SecurityContextHolder
+                                                                  RememberMeServices                RememberMeServices
+                                                                  AuthenticationEntryPoint          Continue Application
 ```
 
 1. When the user submits their username and password, the BasicAuthenticationFilter creates a UsernamePasswordAuthenticationToken, which is a type of Authentication by extracting the username and password from the HttpServletRequest.
@@ -1009,9 +807,7 @@ By default, Spring Security’s HTTP Basic Authentication support is enabled. Ho
 ```java
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) {
-	http
-		// ...
-		.httpBasic(withDefaults());
+	http.httpBasic(withDefaults());
 	return http.build();
 }
 ```
@@ -1019,67 +815,81 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 You can call the httpBasic() method of the HttpSecurity instance with a parameter of Customizer type. This parameter allows you to set up some configurations related to the authentication method, for example, the realm name.
 You can think about the realm as a protection space that uses a specific authentication method.
 
-`Implementing authentication with form-based login`:- When developing a web application, you would probably like to present a user-friendly login form where the users can input their credentials. Furthermore, you might like your authenticated users to be able to surf through the web pages after they logged in and to be able to log out. For a small web application, you can take advantage of the form-based login method.
+**Token Authentication** - In Spring Security, JWT (JSON Web Token) authentication works by splitting authentication into two separate paths: issuing a token once at login, and validating that token on every subsequent API request without creating an HTTP session (SessionCreationPolicy.STATELESS).
 
-To change the authentication method to form-based login, using the HttpSecurity object of the SecurityFilterChain bean instead of httpBasic(), call the formLogin() method of the HttpSecurity parameter.
+_Generating JWT Token via authenticate API_ - Manual Delegation to AuthenticationManager: Because you aren't using Spring's built-in HTML form login, your AuthController manually packages the incoming credentials into an unauthenticated UsernamePasswordAuthenticationToken (isAuthenticated = false) and hands it to AuthenticationManager (which is ProviderManager at runtime).
+
+Credential Verification: ProviderManager delegates to DaoAuthenticationProvider, which checks the database via UserDetailsService and verifies the password via PasswordEncoder.
+
+```
+1. Client  ──(HTTP Request)──►  2. AuthController (generate token)  <---- JWT utility --- jjwt libraries
+                                      │
+                                      ▼
+                                3. ProviderManager (referenced as AuthenticationManager)
+                                      │
+                                      ▼ (Loops through & delegates)
+                                4. AuthenticationProvider (e.g., DaoAuthenticationProvider)
+```
+
+Token Minting: If the credentials are valid, authenticate() returns a fully populated Authentication object containing the user's identity and roles. Your JwtService then uses the jjwt library to sign those details into a JWT string and return it to the client.
 
 ```java
-@Configuration
-public class ProjectConfig {
+AuthenticationManager authManager;
 
-  @Bean
-  SecurityFilterChain configure(HttpSecurity http) throws Exception {
-
-    http.httpBasic(Customizer.withDefaults());
-    http.formLogin(Customizer>withDefaults());
-    return http.build();
-  }
+@PostMapping("/authenticate")
+public String generateToken(){
+  Authentication authentication = authenticationManager.authenticate( new UsernamePasswordAuthenticationToken(request.username(), request.password()));
+  returnjwtService.generateToken(authentication);
 }
 ```
 
-Even with the minimal configuration, Spring Security has already configured a login form, as well as a log-out page for your project.
+_Validating JWT Token in Header_ - How It Works
 
-You can access the /logout path, and this should redirect you to a log-out page
-The formLogin() method returns an object of type FormLoginConfigurer<HttpSecurity>, which allows us to work on customizations.
+1. OncePerRequestFilter: Ensures your token-checking logic runs only once per HTTP request, preventing duplicate work during internal servlet forwards.
+2. Header Inspection: It looks for Authorization: Bearer <token>, strips off the 7-character "Bearer " prefix, and hands the raw token to JwtService (jjwt), which verifies the cryptographic signature and expiration timestamp.
+3. Populating SecurityContextHolder: Once verified, the filter constructs a new UsernamePasswordAuthenticationToken using the 3-argument constructor (username, null, authorities)—which automatically sets isAuthenticated = true—and stores it in the thread-local SecurityContextHolder
 
-```java
-@Configuration
-public class ProjectConfig {
-
-  @Bean
-  SecurityFilterChain configure(HttpSecurity http) throws Exception {
-
-    http.formLogin(c -> c.defaultSucessUrl("/home",true));
-    return http.build();
-  }
-}
 ```
-
-If you need to go even more into depth with this, using the AuthenticationSuccess­Handler and AuthenticationFailureHandler objects offers a more detailed customization approach. These interfaces let you implement an object through which you can apply the logic executed for authentication. If you want to customize the logic for successful authentication, you can define an AuthenticationSuccessHandler. The onAuthenticationSuccess() method receives the servlet request, servlet response, and the Authentication object as parameters.
+JWTAuthFilter ----> JWT Utility --> jjwt libraries
+                          │
+                          ▼
+                    SecurityContextHolder
+```
 
 ```java
 @Component
-public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
+public class JwtAuthFilter extends OncePerRequestFilter {
+    private final JwtService jwtService;
 
-  @Override
-  public void onAuthenticationSuccess( HttpServletRequest httpServletRequest,HttpServletResponse httpServletResponse,Authentication authentication)
-    throws IOException {
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,FilterChain filterChain) throws ServletException, IOException {
+        String authHeader = request.getHeader("Authorization");
 
-    var authorities = authentication.getAuthorities();
-    var auth = authorities.stream()
-                  .filter(a -> a.getAuthority().equals("read"))
-                  .findFirst();
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            Claims claims = jwtService.extractAllClaims(token);
+            String username = jwtService.extractUsername(claims);
 
-    if (auth.isPresent()) {
-          httpServletResponse.sendRedirect("/home");
-    } else {
-        httpServletResponse.sendRedirect("/error");
-    }
-  }
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                List<SimpleGrantedAuthority> authorities = jwtService.extractAuthorities(claims);
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(username, null, authorities);
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
+            filterChain.doFilter(request, response);
+        }
+}
 }
 ```
 
-## OAuth2 and OpenID Connect
+Filter Ordering: http.addFilterBefore(...) - Spring Security maintains a strict internal order for its built-in filters. Every custom filter registered in SecurityFilterChain must be anchored relative to a known built-in filter.
+Placing JwtAuthFilter before UsernamePasswordAuthenticationFilter ensures that by the time the request reaches Spring's standard authentication and authorization filters (AuthorizationFilter), the SecurityContextHolder is already populated with the user's JWT identity and roles.
+
+```java
+http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+```
+
+**OAuth2 and OpenID Connect** -
 
 `OAuth 2` is a specification that tells one how to separate the authentication responsibilities in a system. This way, multiple apps can use one other app that implements the authentication, helping the users to authenticate faster, keeping their details more secure, and minimizing the costs of implementation in the apps.
 
@@ -1114,7 +924,7 @@ We classify tokens based on the way they provide the resource server with the da
   1. OAuth2 Resource Server
   2. OAuth2 Client
 
-**OAuth2 Resource Server**:- Its role is to authenticate a user and the app they use (the client), as well as issue tokens that serve as proof of authentication to access resources protected by a backend. Sometimes, the client does that on behalf of a user.
+_OAuth2 Resource Server_:- Its role is to authenticate a user and the app they use (the client), as well as issue tokens that serve as proof of authentication to access resources protected by a backend. Sometimes, the client does that on behalf of a user.
 The Spring ecosystem offers a fully customizable way to implement an OAuth2/OpenID Connect authorization server. The Spring Security authorization server is the de facto way to implement an authorization server.
 
 The default configuration implies that the authorization server will issue non-opaque tokens.
@@ -1153,7 +963,7 @@ spring:
 
 You can add trace leve of logging to check the logs.
 
-**OAuth2 resource Server** - A resource server in OAuth 2 terminology is simply a backend service.
+_OAuth2 resource Server_ - A resource server in OAuth 2 terminology is simply a backend service.
 While you have options to configure an authorization server without needing to implement your own, you’ll have to implement the authentication and authorization on your backend properly.
 
 _Configuring JWT validation_ - To use JWTs, the resource server will need to prove they are authentic, meaning that the expected authorization server has indeed issued them as a proof of authentication of a user and/or a client. Second, the resource server will need to read the data in the token and use it to implement authorization rules.
@@ -1183,7 +993,7 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     }
 ```
 
-**OAuth2 Client**
+_OAuth2 Client_
 
 ---
 
@@ -1916,6 +1726,13 @@ For example:
 ---
 
 ## Managing Passwords
+
+- The format for storing passwords is: {id} encodedPassword. List of ids for various password encoders are:
+  - {bcrypt}$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG
+  - {noop}password
+  - {pbkdf2}5d923b44a6d129f3ddf3e3c8d29412723dcbde72445e8ef6bf3b508fbf17fa4ed4d6b99ca763d8dc
+  - {scrypt}$e0801$8bWJaSu2IKSn9Z9kM+TPXfOc/9bdYSrN1oD9qfVThWEwdRTnO7re7Ei+fUZRJ68k9lTyuTeUp4of4g24hHnazw==$OAOec05+bXxvuu/1qZ6NUR+xQYvYv7BeL1QxwRpY5Pc=
+  - {sha256}97cde38028ad898ebc02e690819fa220e88c62e0699403e94fff291cfffaf8410849f27605abcbc0
 
 **Using password encoders** - The AuthenticationProvider uses the PasswordEncoder to validate the user’s password in the authentication process.
 In general, a system doesn’t manage passwords in plain text, these usually undergo a sort of transformation that makes it more challenging to read and steal them. For this responsibility, Spring Security defines a separate contract.
@@ -2773,6 +2590,12 @@ RegexRequestMatcher r = new RegexRequestMatcher(pattern, httpMethod);
 c.ignoringRequestMatchers(r);
 ```
 
+To disable CSRF (not recommended for production):
+
+```java
+http.csrf().disable();
+```
+
 **CORS(cross-origin resource sharing)** -
 
 By default, browsers don’t allow requests made for any domain other than the one from which the site is loaded. For example, if you access the site from example.com, the browser won’t let the site make requests to api.example.com.
@@ -2845,3 +2668,15 @@ c.configurationSource(source);
 ```
 
 The cors() method that we call from the HttpSecurity object receives as a parameter a Customizer<CorsConfigurer> object. For this object, we set a Cors­ConfigurationSource, which returns CorsConfiguration for an HTTP request. CorsConfiguration is the object that states which are the allowed origins, methods, and headers. If you use this approach, you must at least specify the origins and the methods. If you only specify the origins, your application won’t allow the requests. This behavior happens because a CorsConfiguration object doesn’t define any methods by default.
+
+Example:
+
+```java
+http.cors().configurationSource(request -> {
+    CorsConfiguration config = new CorsConfiguration();
+    config.addAllowedOrigin("http://example.com");
+    config.addAllowedMethod("*");
+    config.addAllowedHeader("*");
+    return config;
+});
+```

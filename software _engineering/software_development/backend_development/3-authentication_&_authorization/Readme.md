@@ -221,7 +221,10 @@ Basic Flow of Token-Based Authentication:-
 
 ![Token based auth](token-based-auth.webp)
 
-_Token store abstraction_:- Token store is a shared database indexed by the token ID, but more advanced (and loosely coupled) solutions are also possible.A short-lived token that is intended to authenticate a user while they are directly interacting with a site (or API) is often referred to as a `session token`, `session cookie`, or just `session`.
+_Token store abstraction_:- Token store is a shared database indexed by the token ID, but more advanced (and loosely coupled) solutions are also possible.
+Storing token state on the client - The idea behind stateless tokens is simple. Rather than store the token state in the database, you can instead encode that state directly into the token ID and send it to the client. For example, you could serialize the token fields into a JSON object, which you then Base64url-encode to create a string that you can use as the token ID. When the token is presented back to the API, you then simply decode the token and parse the JSON to recover the attributes of the session.
+
+A short-lived token that is intended to authenticate a user while they are directly interacting with a site (or API) is often referred to as a `session token`, `session cookie`, or just `session`.
 
 You can implement several storage options for tokens with different pros and cons.Each token has an associated username and an expiry time, and a collection of attributes that you can use to associate information with the token, such as how the user was authenticated or other details that you want to use to make access control decisions. Creating a token in the store returns its ID, allowing different store implementations to decide how the token should be named. You can later look up a token by ID, and you can use the Optional class to handle the fact that the token might not exist; either because the user passed an invalid ID in the request or because the token has expired.
 The user controller authenticates the user with HTTP Basic authentication. If that succeeds, then the request continues to the token login endpoint, which can retrieve the authenticated subject from the request attributes. Otherwise, the request is rejected because the endpoint requires authentication.
@@ -248,8 +251,6 @@ The standard also describes how to issue a WWW-Authenticate challenge header for
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer realm="users", error="invalid_token",
 error_description="Token has expired"
-
-Storing token state on the client - The idea behind stateless tokens is simple. Rather than store the token state in the database, you can instead encode that state directly into the token ID and send it to the client. For example, you could serialize the token fields into a JSON object, which you then Base64url-encode to create a string that you can use as the token ID. When the token is presented back to the API, you then simply decode the token and parse the JSON to recover the attributes of the session.
 
 Benefits of This Method
 
