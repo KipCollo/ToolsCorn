@@ -47,7 +47,7 @@ Two-factor authentication is based on the user providing two of the following th
 
 _Types of Authentication_:-
 
-1. `HTTP Basic authentication(Username and password)` - API requests can use typical username and password credentials for authentication via a method called HTTP authentication. In HTTP authentication, a username and password are encoded and added to the HTTP header for all API requests. The server can check these credentials against the credentials of allowed clients to authenticate the requests.This approach comes with all the challenges normally associated with passwords: passwords can be lost, leaked, stolen, guessed, or shared with untrusted parties. Passwords are also subject to credential stuffing and brute force attacks, among others.
+1. `HTTP authentication(Username and password)` - API requests can use typical username and password credentials for authentication via a method called HTTP authentication. In HTTP authentication, a username and password are encoded and added to the HTTP header for all API requests. The server can check these credentials against the credentials of allowed clients to authenticate the requests.This approach comes with all the challenges normally associated with passwords: passwords can be lost, leaked, stolen, guessed, or shared with untrusted parties. Passwords are also subject to credential stuffing and brute force attacks, among others.
 2. `Session based Authentication`
 3. `Token based Authentication` - Stateless authentication mechanism.Uses a signed token for secure identity verification.
 4. `API Key Authentication` - A unique key is assigned to each client.Simple but lacks fine-grained control.The key is attached to each API request. The API server checks for the key when it receives an API request to make sure it is from an authenticated client.The downside of this authentication method is that if the key is stolen, an attacker can use it to impersonate a legitimate client and can then carry out a variety of attacks. It is important to encrypt requests and responses to and from an API using an encryption protocol like Transport Layer Security (TLS) — that way, the key is not exposed in plaintext as it crosses the Internet.
@@ -93,7 +93,7 @@ The general HTTP authentication framework:- RFC 7235 defines the HTTP authentica
   1. `Basic authantication` causes the browser to display a dialog box that requests a username and a password.then,when the user enters a username and password,it sends this data as a plain text to the server so the server can attempt to authorize the user.since you don't have to code a form for this type of authentication,it is easy to implement.However,you can't control the appearance of this dialog box.
   2. `Digest authentication` is a variation on the basic authentication scheme. Instead of transmitting a password over the network directly, a digest of the password is used instead. The digest is produced by taking a hash (using the very secure MD5 encryption algorithm) of the username, password, URI, HTTP request method, and a randomly generated nonce value provided by the server.Uses MD5 algorithm.
   3. `Form` allows programmer design choice of form page for gathering credentials.
-  4. `Bearer` - a string representing an access authorization issued to the client.
+  4. `Bearer` - a string representing an access authorization issued to the client.Bearer Token Authentication - Uses a token in the Authorization header.
   5. `HOBA`
   6. `Mutual`
   7. `Negotiate / NTLM`
@@ -104,6 +104,9 @@ Configuring HTTP Authentication - In versions of the Servlet API before 2.2, the
 Role-based authentication - Using tags in the web application deployment descriptor, security constraints can be set up to indicate that certain pages in the web application are to be accessed only by users with certain credentials. Servlets use role-based authorization to manage access. With this model, access permissions are granted to an abstract entity called a security role , and access is allowed only to users or groups of users who are part of that given role.
 
 _Basic authentication_ - Basic authentication is a part of the HTTP specification that transmits credentials as user-id/password pairs, encoded using Base64.Because it is a part of the HTTP specifications, all the browsers have native support for "HTTP Basic Authentication". It uses username & password(Base64 encoded).
+
+HTTP Basic Auth (Simple, but repetitive): Every single time the client asks for data (GET /orders, GET /profile, POST /settings), it must attach Authorization: Basic base64(username:password) in the header. The server has to look up the user and run the slow password-hashing check (BCrypt) on every single API call.
+
 Basic authentication alone is very weak. It provides no confidentiality, no integrity, and only the most basic authentication. The problem is that passwords are transmitted over the network, thinly disguised by a well-known and easily reversed Base64 encoding. Anyone monitoring the TCP/IP data stream has full and immediate access to all the information being exchanged, including the username and password, unless there is additional SSL encryption employed.Plus, passwords are often stored on the server in clear text, making them vulnerable to anyone cracking into the server's filesystem. While it's certainly better than nothing, sites that rely exclusively on basic authentication cannot be considered really secure.
 
 The Basic authentication scheme is based on the model that the client needs to authenticate itself with a user-id and a password for each protection space ("realm"). The realm value is a free-form string that can only be compared for equality with other realms on that server. The server will service the request only if it can validate the user-id and password for the protection space applying to the requested resource.
@@ -178,47 +181,34 @@ conn.setRequestProperty("Authorization", digestHeader);
 ```
 
 **Token-based authentication**:- Token-based authentication is a protocol which allows users to verify their identity, and in return receive a unique `access token`. During the life of the token, users then access the website or app that the token has been issued for, rather than having to re-enter credentials each time they go back to the same webpage, app, or any resource protected with that same token.
-Auth tokens work like a stamped ticket. The user retains access as long as the token remains valid. Once the user logs out or quits an app, the token is invalidated.
+Auth tokens work like a stamped ticket. The user retains access as long as the token remains valid. Once the user logs out or quits an app, the token is invalidated.Tokens offer a second layer of security, and administrators have detailed control over each action and transaction.
 
-Token-based authentication is different from traditional password-based or server-based authentication techniques. Tokens offer a second layer of security, and administrators have detailed control over each action and transaction.
-
-In traditional password-based or server-based authentication you have required API clients to submit a username and password on every API request to enforce authentication. Although simple, this approach has several downsides from both a security and usability point of view.An alternative known as `token-based authentication`, where the username and password are supplied once to a dedicated login endpoint. A time-limited token is then issued to the client that can be used in place of the user’s credentials for subsequent API calls.
-Token-based authentication is a little more complicated than the HTTP Basic authentication.Rather than send the username and password directly to each API endpoint,the client instead sends them to a dedicated login endpoint. The login endpoint verifies the username and password and then issues a time-limited token. The client then includes that token on subsequent API requests to authenticate. The API endpoint can validate the token because it is able to talk to a token store that is shared between the login endpoint and the API endpoint.
+Token-based authentication is a little more complicated than the HTTP Basic authentication.Rather than send the username and password directly to each API endpoint on every API requset to enforce authentication,the client instead sends them to a dedicated login endpoint E.G POST api/login. The login endpoint verifies the username and password and then issues a time-limited token. The client then includes that token on subsequent API requests to authenticate. The API endpoint can validate the token because it is able to talk to a token store that is shared between the login endpoint and the API endpoint.
 
 The CPU overhead of password hashing on every request is killing performance and driving up energy costs too. What you want is a way for users to login once and then be trusted for the next hour or so while they use the API. This is the purpose of token-based authentication, and in the form of session cookies has been a backbone of web development since very early on. When a user logs in by presenting their username and password, the API will generate a random string (the token) and give it to the client. The client then presents the token on each subsequent request, and the API can look up the token in a database on the server to see which user is associated with that session. When the user logs out, or the token expires, it is deleted from the database,and the user must log in again if they want to keep using the API.
-
 Token-based authentication replaces repeated password entry with a time-limited access token issued after a one-time verification.
+
+_Tokens_ - A token is typically a short, random string that can be used to authenticate API calls until the token expires.A user’s real credentials are presented once, and the client is then given a short-lived token.
+Token-based authentication is stateless. We will not store any information about our user on the server or in a session, not even which JWTs have been issued to the clients.Tokens used for token-based authentication are mostly JSON Web Tokens (JWT). There are different implementations of tokens but JWT has become the de-facto standard.
+
+A web token is generated by a server and sent to a client. The token is attached to each client request so that the server knows the identity of the client and knows what data the client can access.
+You can set whatever expiry time you want for the tokens, and this will control how frequently the user will be forced to reauthenticate.
 
 Different types of authentication tokens - All authentication tokens allow access, but each type works a little differently.These are three common types of authentication tokens:
 
-- `Connected`: Keys, discs, drives, and other physical items plug into the system for access. If you've ever used a Universal Serial Bus (USB) device or smartcard to log into a system, you've used a connected token.
-- `Contactless`: A device is close enough to a server to communicate with it, but it doesn't plug in. Microsoft's so-called "magic ringopens in a new tab" would be an example of this type of token.
-- `Disconnected`: A device can communicate with the server across long distances, even if it never touches another device at all. If you've ever used your phone for a two-factor authentication process, you've used this type of token.
+1. `Connected`: Keys, discs, drives, and other physical items plug into the system for access. If you've ever used a Universal Serial Bus (USB) device or smartcard to log into a system, you've used a connected token.
+2. `Contactless`: A device is close enough to a server to communicate with it, but it doesn't plug in. Microsoft's so-called "magic ringopens in a new tab" would be an example of this type of token.
+3. `Disconnected`: A device can communicate with the server across long distances, even if it never touches another device at all. If you've ever used your phone for a two-factor authentication process, you've used this type of token.
 
 In all three of these scenarios, a user must do something to start the process. They may need to enter a password or answer a question. But even when they complete those preliminary steps perfectly, they can't gain access without the help of an access token.
 
+`Access & Refresh Tokens`:- Refresh tokens should be stored generally in server-side for security reasons.
+Access tokens - Expires fast.Used for Api calls.
+Refresh tokens - Lives longer.
+When access tokens expires,refresh tokens gets a new on behind the scene.Users don't have to login again,and your system stays secure.
+
 `JSON Web Tokens (JWTs)` are a popular open-standard variant suited for mobile and web apps, offering compact size and granular access control, though they carry risks if cryptographic keys are mismanaged. Following best practices—keeping tokens private, encrypted, tested, and appropriately matched to the use case—is essential for a secure implementation.
-
-In token-based authentication, a user’s real credentials are presented once, and the client is then given a short-lived token. A token is typically a short, random string that can be used to authenticate API calls until the token expires.
-
-Tokens used for token-based authentication are mostly JSON Web Tokens (JWT). There are different implementations of tokens but JWT has become the de-facto standard.
-
-Token-based authentication is stateless. We will not store any information about our user on the server or in a session, not even which JWTs have been issued to the clients.
-
-In the simplest case, this token store is a shared database indexed by the token ID, but more advanced (and loosely coupled) solutions are also possible.
-A short-lived token that is intended to authenticate a user while they are directly interacting with a site (or API) is often referred to as a `session token`, `session cookie`, or just `session`.
-
-For web browser clients, there are several ways you can store the token on the client. Traditionally, the only option was to store the token in an HTTP cookie, which the browser remembers and sends on subsequent requests to the same site until the cookie expires or is deleted.
-
-Cookies are still a great choice for first-party clients running on the same origin as the API they are talking to but can be difficult when dealing with third-party clients and clients hosted on other domains.An alternative to cookies is using HTML 5 local storage that solves these problems, but with new challenges of its own.
-
-NOTE:- A first-party client is a client developed by the same organization or company that develops an API, such as a web application or mobile app.Third-party clients are developed by other companies and are usually less trusted.
-
-Token-based authentication is a protocol which allows users to verify their identity, and in return receive a unique access token. During the life of the token, users then access the website or app that the token has been issued for, rather than having to re-enter credentials each time they go back to the same webpage, app, or any resource protected with that same token.
-
-Auth tokens work like a stamped ticket. The user retains access as long as the token remains valid. Once the user logs out or quits an app, the token is invalidated.
-
-Token-based authentication is different from traditional password-based or server-based authentication techniques. Tokens offer a second layer of security, and administrators have detailed control over each action and transaction.
+JSON Web Tokens (JWTs, pronounced “jots”) are a standard format for self-contained security tokens. A JWT consists of a set of claims about a user represented as a JSON object, together with a header describing the format of the token. JWTs are cryptographically protected against tampering and can also be encrypted.
 
 Basic Flow of Token-Based Authentication:-
 
@@ -231,15 +221,19 @@ Basic Flow of Token-Based Authentication:-
 
 ![Token based auth](token-based-auth.webp)
 
-_Token store abstraction_:- You can implement several storage options for tokens with different pros and cons.Each token has an associated username and an expiry time, and a collection of attributes that you can use to associate information with the token, such as how the user was authenticated or other details that you want to use to make access control decisions. Creating a token in the store returns its ID, allowing different store implementations to decide how the token should be named. You can later look up a token by ID, and you can use the Optional class to handle the fact that the token might not exist; either because the user passed an invalid ID in the request or because the token has expired.
+_Token store abstraction_:- Token store is a shared database indexed by the token ID, but more advanced (and loosely coupled) solutions are also possible.A short-lived token that is intended to authenticate a user while they are directly interacting with a site (or API) is often referred to as a `session token`, `session cookie`, or just `session`.
+
+You can implement several storage options for tokens with different pros and cons.Each token has an associated username and an expiry time, and a collection of attributes that you can use to associate information with the token, such as how the user was authenticated or other details that you want to use to make access control decisions. Creating a token in the store returns its ID, allowing different store implementations to decide how the token should be named. You can later look up a token by ID, and you can use the Optional class to handle the fact that the token might not exist; either because the user passed an invalid ID in the request or because the token has expired.
 The user controller authenticates the user with HTTP Basic authentication. If that succeeds, then the request continues to the token login endpoint, which can retrieve the authenticated subject from the request attributes. Otherwise, the request is rejected because the endpoint requires authentication.
 
-You can set whatever expiry time you want for the tokens, and this will control how frequently the user will be forced to reauthenticate.
+NOTE:- A first-party client is a client developed by the same organization or company that develops an API, such as a web application or mobile app.Third-party clients are developed by other companies and are usually less trusted.
 
 `Session cookies`:- The simplest implementation of token-based authentication, and one that is widely implemented on almost every website, is cookie-based. After the user authenticates,the login endpoint returns a Set-Cookie header on the response that instructs the web browser to store a random session token in the cookie storage. Subsequent requests to the same site will include the token as a Cookie header. The server can then look up the cookie token in a database to see which user is associated with that token.
 
-One of the key principles of the REST architectural style is that interactions between
-the client and the server should be stateless. That is, the server should not store any client-specific state between requests. Cookies appear to violate this principle because the server stores state associated with the cookie for each client. Early uses of session cookies included using them as a place to store temporary state such as a shopping cart of items that have been selected by the user but not yet paid for.
+For web browser clients, there are several ways you can store the token on the client. Traditionally, the only option was to store the token in an HTTP cookie, which the browser remembers and sends on subsequent requests to the same site until the cookie expires or is deleted.
+Cookies are still a great choice for first-party clients running on the same origin as the API they are talking to but can be difficult when dealing with third-party clients and clients hosted on other domains.An alternative to cookies is using HTML 5 local storage that solves these problems, but with new challenges of its own.
+
+One of the key principles of the REST architectural style is that interactions between the client and the server should be stateless. That is, the server should not store any client-specific state between requests. Cookies appear to violate this principle because the server stores state associated with the cookie for each client. Early uses of session cookies included using them as a place to store temporary state such as a shopping cart of items that have been selected by the user but not yet paid for.
 These abuses of cookies often broke expected behavior of web pages, such as the behavior of the back button or causing a URL to display differently for one user compared to another.
 
 Token database is struggling to cope with this level of traffic. You’ve evaluated different database backends, but you’ve heard about stateless tokens that would allow you to get rid of the database entirely.
@@ -247,31 +241,13 @@ Token database is struggling to cope with this level of traffic. You’ve evalua
 `The Bearer authentication scheme` Passing the token in a X-CSRF-Token header is less than ideal for tokens that have nothing to do with CSRF. You could just rename the header, and that would be perfectly acceptable. However, a standard way to pass non-cookie-based tokens to an API exists in the form of the Bearer token scheme for HTTP authentication defined by RFC 6750 (https://tools.ietf.org/html/rfc6750). While originally designed for OAuth2 usage, the scheme has been widely adopted as a general mechanism for API token-based authentication.
 A bearer token is a token that can be used at an API simply by including it in the request. Any client that has a valid token is authorized to use that token and does not need to supply any further proof of authentication.A bearer token can be given to a third party to grant them access without revealing user credentials but can also be used easily by attackers if stolen.
 
-To send a token to an API using the Bearer scheme, you simply include it in an Authorization header, much like you did with the encoded username and password for HTTP Basic authentication. The token is included without additional encoding:
-
-Authorization: Bearer QDAmQ9TStkDCpVK5A9kFowtYn2k
-
-```java
-String token = "eyJhbGhdisr90450tginhydkjj..";
-HttpURLConnection conn = (HttpURLConnection)new URL("https://kipcollo.com/data")
-               .openConnection();
-conn.setRequestProperty("Authorization","Bearer"+ token);
-```
+To send a token to an API using the Bearer scheme, you simply include it in an Authorization header, much like you did with the encoded username and password for HTTP Basic authentication. The token is included without additional encoding.
 
 The standard also describes how to issue a WWW-Authenticate challenge header for bearer tokens, which allows our API to become compliant with the HTTP specifications once again, because you removed that header.The challenge can include a realm parameter, just like any other HTTP authentication scheme, if the API requires different tokens for different endpoints. For example, you might return realm="users" from one endpoint and realm="admins" from another, to indicate to the client that they should obtain a token from a different login endpoint for administrators compared to regular users. Finally, you can also return a standard error code and description to tell the client why the request was rejected. Of the three error codes defined in the specification, the only one you need to worry about now is invalid_token, which indicates that the token passed in the request was expired or otherwise invalid. For example, if a client passed a token that has expired you could return:
 
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer realm="users", error="invalid_token",
 error_description="Token has expired"
-
-`Bearer Token Authentication` - Uses a token in the Authorization header.
-
-`Access & Refresh Tokens`:- Refresh tokens should be stored generally in server-side for security reasons.
-Access tokens - Expires fast.Used for Api calls.
-Refresh tokens - Lives longer.
-When access tokens expires,refresh tokens gets a new on behind the scene.Users don't have to login again,and your system stays secure.
-
-`JSON Web Tokens`:- JSON Web Tokens (JWTs, pronounced “jots”) are a standard format for self-contained security tokens. A JWT consists of a set of claims about a user represented as a JSON object, together with a header describing the format of the token. JWTs are cryptographically protected against tampering and can also be encrypted.
 
 Storing token state on the client - The idea behind stateless tokens is simple. Rather than store the token state in the database, you can instead encode that state directly into the token ID and send it to the client. For example, you could serialize the token fields into a JSON object, which you then Base64url-encode to create a string that you can use as the token ID. When the token is presented back to the API, you then simply decode the token and parse the JSON to recover the attributes of the session.
 
