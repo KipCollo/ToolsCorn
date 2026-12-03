@@ -925,11 +925,11 @@ _Form Login_ - Spring Security provides support for username and password being 
 When the username and password are submitted, the UsernamePasswordAuthenticationFilter creates a UsernamePasswordAuthenticationToken which is a type of Authentication, by extracting the username and password from the HttpServletRequest instance. The UsernamePasswordAuthenticationFilter extends AbstractAuthenticationProcessingFilter.
 
 ```
-UsernamePasswordAuthenticationFilter  ---- UsernamePasswordAuthenticationToken ------> AuthenticationMnager
+UsernamePasswordAuthenticationFilter  ---- UsernamePasswordAuthenticationToken ------> AuthenticationManager
                                                                                               |
                                                                                               |
                                                                             ┌─────────────────┴─────────────────┐
-                                                                            ▼ [FAILURE]                      ▼ [SUCCESS]
+                                                                            ▼ [FAILURE]                         ▼ [SUCCESS]
                                                                         SecurityContextHolder               SessionAuthenticationStrategy
                                                                         RememberMeServices                  SecurityContextHolder
                                                                         AuthenticationFailureHandler        RememberMeServices
@@ -973,18 +973,46 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ```
 
-**HTTP Basic authentications** - `Using and configuring HTTP Basic`:- HTTP Basic is the default authentication method.
+_HTTP Basic authentications_ -
+
+1. First, a user makes an unauthenticated request to the resource /private for which it is not authorized.
+2. Spring Security’s AuthorizationFilter indicates that the unauthenticated request is Denied by throwing an AccessDeniedException.
+3. Since the user is not authenticated, ExceptionTranslationFilter initiates Start Authentication. The configured AuthenticationEntryPoint is an instance of BasicAuthenticationEntryPoint, which sends a WWW-Authenticate header. The RequestCache is typically a NullRequestCache that does not save the request since the client is capable of replaying the requests it originally requested.
+
+The default HTTP Basic Auth Provider will suppress both Response body and WWW-Authenticate header in the 401 response when the request was made with a X-Requested-With: XMLHttpRequest header. This allows frontends to implement their own authentication code, instead of triggering the browser login dialog. To override, implement your own BasicAuthenticationEntryPoint.
+When a client receives the WWW-Authenticate header, it knows it should retry with a username and password.
+
+```
+BasicAuthenticationFilter  ---- UsernamePasswordAuthenticationToken -------------> AuthenticationManager
+                                                                                              |
+                                                                                              |
+                                                                            ┌─────────────────┴─────────────────┐
+                                                                            ▼ [FAILURE]                         ▼ [SUCCESS]
+                                                                        SecurityContextHolder               SecurityContextHolder
+                                                                        RememberMeServices                  RememberMeServices
+                                                                        AuthenticationEntryPoint            Continue Application
+```
+
+1. When the user submits their username and password, the BasicAuthenticationFilter creates a UsernamePasswordAuthenticationToken, which is a type of Authentication by extracting the username and password from the HttpServletRequest.
+2. Next, the UsernamePasswordAuthenticationToken is passed into the AuthenticationManager to be authenticated. The details of what AuthenticationManager looks like depend on how the user information is stored.
+3. If authentication fails, then Failure.
+   - The SecurityContextHolder is cleared out.
+   - RememberMeServices.loginFail is invoked. If remember me is not configured, this is a no-op.
+   - AuthenticationEntryPoint is invoked to trigger the WWW-Authenticate to be sent again.
+4. If authentication is successful, then Success. Any already-authenticated Authentication in the SecurityContextHolder is loaded and its authorities are added to the returned Authentication.
+   - The Authentication is set on the SecurityContextHolder.
+   - RememberMeServices.loginSuccess is invoked. If remember me is not configured, this is a no-op. See the RememberMeServices interface in the Javadoc.
+   - The BasicAuthenticationFilter invokes FilterChain.doFilter(request,response) to continue with the rest of the application logic. See the BasicAuthenticationFilter Class in the Javadoc
+
+By default, Spring Security’s HTTP Basic Authentication support is enabled. However, as soon as any servlet based configuration is provided, HTTP Basic must be explicitly provided.
 
 ```java
-@Configuration
-public class ProjectConfig {
-
-  @Bean
-  SecurityFilterChain configure(HttpSecurity http) throws Exception {
-
-    http.httpBasic(Customizer.withDefaults());
-    return http.build();
-  }
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+	http
+		// ...
+		.httpBasic(withDefaults());
+	return http.build();
 }
 ```
 
@@ -1159,13 +1187,15 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
 ---
 
-## Default Configurations
+**Default Configurations** - With the default configuration, the app has two different authentication mechanisms in place: `HTTP Basic` and `Form Login`.If you try accessing the URL in a browser, you’ll find that your app implements a nice form for user authentication.
+By default, Spring Security enables BOTH Form-Based Login AND HTTP Basic Authentication out of the box when you add the spring-boot-starter-security dependency without writing any custom SecurityFilterChain configuration.
 
-With the default configuration, the app has two different authentication mechanisms in place: `HTTP Basic` and `Form Login`.If you try accessing the URL in a browser, you’ll find that your app implements a nice form for user authentication.
-`HTTP Basic` is a way in which a web app authenticates a user by means of a set of credentials (username and password) that the app gets in the header of the HTTP request.
+When an unauthenticated user hits a protected endpoint, Spring Security looks at the request's Accept header to decide which mechanism responds:
 
-Just by creating the project and adding the correct dependencies, Spring Boot applies default configurations, including a username and a password, when you start the application.
-If you run the application, besides the other lines in the console, you should see something that looks like
+1. Browser requests (Accept: text/html): Spring assumes a human is using a web browser, so it triggers Form Login and redirects (302 Found) the browser to the built-in /login HTML page.
+2. API / Non-browser requests (Accept: application/json, curl, Postman, etc.): Spring assumes a machine/script is calling an API, so it triggers HTTP Basic Auth and returns a 401 Unauthorized response with a WWW-Authenticate header instead of redirecting to an HTML login page.
+
+Just by creating the project and adding the correct dependencies, Spring Boot applies default configurations, including a username and a password, when you start the application.If you run the application, besides the other lines in the console, you should see something that looks like
 
 ```bash
 Using generated security password: 93a01cf0-794b-4b98-86ef-54860f36f7f3
@@ -1195,8 +1225,7 @@ By default, Spring Security expects the default username (user) with the provide
 curl -u user:93a01cf0-794b-4b98-86ef-54860f36f7f3 http://localhost:8080/hello
 ```
 
-**NOTE**- The HTTP 401 Unauthorized status code is a bit ambiguous. Usually, it’s used to represent a failed authentication rather than an authorization. Developers employ it in the design of the application for cases such as missing or incorrect credentials.
-
+_NOTE_- The HTTP 401 Unauthorized status code is a bit ambiguous. Usually, it’s used to represent a failed authentication rather than an authorization. Developers employ it in the design of the application for cases such as missing or incorrect credentials.
 For a failed authorization, we’d probably use the 403 Forbidden status. Generally, an HTTP 403 means that the server identified the caller of the request, but they don’t have the needed privileges for the call that they are trying to make.
 
 We mainly use the default configurations to prove that the correct dependencies are in place. It does little for authentication and authorization.

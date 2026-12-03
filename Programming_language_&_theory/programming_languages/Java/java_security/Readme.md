@@ -193,3 +193,12 @@ Security in the Java ecosystem evolved from protecting the local machine (Java S
    OAuth2 & JWT: Built-in support for modern "Login with Google/GitHub" and stateless Token-based security.
    CORS & CSRF: Automatic protection against common web attacks that Jakarta requires manual handling for.
    Filters: It uses a "Chain of Filters" to intercept every network request before it even reaches your logic.
+
+Authorization: Bearer QDAmQ9TStkDCpVK5A9kFowtYn2k
+
+```java
+String token = "eyJhbGhdisr90450tginhydkjj..";
+HttpURLConnection conn = (HttpURLConnection)new URL("https://kipcollo.com/data")
+               .openConnection();
+conn.setRequestProperty("Authorization","Bearer"+ token);
+```
