@@ -2,11 +2,26 @@
 
 ## WHERE Operators
 
+SQL operators are used to perform operations like comparisons and arithmetic calculations. They are very crucial in forming queries. SQL operators are divided into the following types:
+
 - `Comparison Operators` -> =,<> =!, >, >=, <, <=
 - `Logical Operators` -> AND, OR, NOT
 - `Range operator` -> BETWEEN.
 - `Membership operator` -> IN, NOT IN.
 - `Search operator` -> LIKE
+
+**Arithmetic Operators**: These are used to perform mathematical operations. Here is a list of these operators:
+
+- `+` : Addition
+- `-` : Subtraction
+- `*` : Multiplication
+- `/` : Division
+- `%` : Modulus
+
+```sql
+SELECT product, price, (price * 0.18) as tax
+FROM products;
+```
 
 **Comparison operators** - Used to compare two values.
 Condition -> Expression Operator Expression
@@ -16,6 +31,13 @@ column1v = value ---- first_name = 'John'
 function = value --- UPER(first_name) = 'JOHN'
 expression = value ----- price + quantity = 1000
 subquery = value ---- SELECT AVG(sales) FROM orders = 1000
+
+- `=` : Equal
+- `!=` or `<>` : Not equal
+- `>` : Greater than
+- `<` : Less than
+- `>=`: Greater than or equal
+- `<=`: Less than or equal
 
 ```id | first_name | country | score
 ----+------------+---------+-------
@@ -75,7 +97,11 @@ SELECT * FROM customers WHERE country = 'USA';
 - `<` - checks if a value is less than another value.
 - `<=` - checks if a value is less than or eqaul to another value.
 
-**Logical operators** -
+**Logical operators** - They are used to combine the result set of two different component conditions. These include:
+
+- `AND`: Returns true if both components are true.
+- `OR` : Returns true if any one of the component is true.
+- `NOT`: Returns the opposite boolean value of the condition.
 
 - `AND` - All conditions must be TRUE.
 
@@ -160,3 +186,13 @@ SELECT * FROM customers WHERE first_name LIKE '__r%';
   1 | Maria      | Germany |   350
   4 | Martin     | Germany |   500
 ```
+
+**Bitwise Operators**: These perform bit-level operations on the inputs. Here is a list of these operators:
+
+- `&` : Bitwise AND
+- `|` : Bitwise OR
+- `^` : Bitwise XOR
+
+Bitwise operators are much less commonly used in SQL than the other types of operators.
+
+Remember, the datatype of the result is dependent on the types of the operands.
