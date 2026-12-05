@@ -8,6 +8,7 @@ Data is information. A piece of data is one fact, such as your first name. A dat
 
 A relational database is a database that is organized into tables, which consist of rows and columns.
 There are two main ways to access a relational database from Java:
+
 1. Java Database Connectivity (JDBC): Accesses data as rows and columns.
 2. Java Persistence API (JPA): Accesses data through Java objects using a concept called object-­relational mapping (ORM). The idea is that you don’t have to write as much code, and you get your data in Java objects.
 
@@ -19,14 +20,11 @@ JPA- High-level abstraction for ORM, maps Java objects to database tables.Uses j
 Hibernate- A JPA provider with additional ORM features.Implements JPA.
 Spring Data- Simplifies working with JPA (or other databases) in Spring applications.Leverages JPA/Hibernate.
 
-
-When it comes to connecting to datasources and accessing data using the JDK there are 2 packages that you will want to look into: 
+When it comes to connecting to datasources and accessing data using the JDK there are 2 packages that you will want to look into:
 
 - [Package `javax.sql`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/package-summary.html)
 
-
------------------
-
+---
 
 ## java.sql (Pure JDBC)
 
@@ -39,44 +37,44 @@ Limitation:-
 - [Package `java.sql`](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/package-summary.html)
 
 1. Making a connection with a database via the DriverManager facility
-    - DriverManager class -- makes a connection with a driver.Manages database connections.
-    - SQLPermission class -- provides permission when code running within a Security Manager, such as an applet, attempts to set up a logging stream through the DriverManager
-    - Driver interface -- provides the API for registering and connecting drivers based on JDBC technology ("JDBC drivers"); generally used only by the DriverManager class.Supports creation of data connection.
-    - DriverPropertyInfo class -- provides properties for a JDBC driver; not used by the general user
+   - DriverManager class -- makes a connection with a driver.Manages database connections.
+   - SQLPermission class -- provides permission when code running within a Security Manager, such as an applet, attempts to set up a logging stream through the DriverManager
+   - Driver interface -- provides the API for registering and connecting drivers based on JDBC technology ("JDBC drivers"); generally used only by the DriverManager class.Supports creation of data connection.
+   - DriverPropertyInfo class -- provides properties for a JDBC driver; not used by the general user
 2. Sending SQL statements to a database
-    - Statement -- used to send basic SQL statements.Includes methods for executing text queries.
-    - PreparedStatement -- used to send prepared statements or basic SQL statements (derived from Statement).Rep. precompiled & stored query.
-    - CallableStatement -- used to call database stored procedures (derived from PreparedStatement)
-    - Connection interface -- provides methods for creating statements and managing connections and their properties.Represents a connection to a database.Rep. connection btwn client & SQL databse server.
-    - Savepoint -- provides savepoints in a transaction
+   - Statement -- used to send basic SQL statements.Includes methods for executing text queries.
+   - PreparedStatement -- used to send prepared statements or basic SQL statements (derived from Statement).Rep. precompiled & stored query.
+   - CallableStatement -- used to call database stored procedures (derived from PreparedStatement)
+   - Connection interface -- provides methods for creating statements and managing connections and their properties.Represents a connection to a database.Rep. connection btwn client & SQL databse server.
+   - Savepoint -- provides savepoints in a transaction
 3. Retrieving and updating the results of a query
-    - ResultSet interface -- Retrieves results of queries.
+   - ResultSet interface -- Retrieves results of queries.
 4. Standard mappings for SQL types to classes and interfaces in the Java programming language
-    - Array interface -- mapping for SQL ARRAY
-    - Blob interface -- mapping for SQL BLOB
-    - Clob interface -- mapping for SQL CLOB
-    - Date class -- mapping for SQL DATE
-    - NClob interface -- mapping for SQL NCLOB
-    - Ref interface -- mapping for SQL REF
-    - RowId interface -- mapping for SQL ROWID
-    - Struct interface -- mapping for SQL STRUCT
-    - SQLXML interface -- mapping for SQL XML
-    - Time class -- mapping for SQL TIME
-    - Timestamp class -- mapping for SQL TIMESTAMP
-    - Types class -- provides constants for SQL types
+   - Array interface -- mapping for SQL ARRAY
+   - Blob interface -- mapping for SQL BLOB
+   - Clob interface -- mapping for SQL CLOB
+   - Date class -- mapping for SQL DATE
+   - NClob interface -- mapping for SQL NCLOB
+   - Ref interface -- mapping for SQL REF
+   - RowId interface -- mapping for SQL ROWID
+   - Struct interface -- mapping for SQL STRUCT
+   - SQLXML interface -- mapping for SQL XML
+   - Time class -- mapping for SQL TIME
+   - Timestamp class -- mapping for SQL TIMESTAMP
+   - Types class -- provides constants for SQL types
 5. Custom mapping an SQL user-defined type (UDT) to a class in the Java programming language
-    - SQLData interface -- specifies the mapping of a UDT to an instance of this class
-    - SQLInput interface -- provides methods for reading UDT attributes from a stream
-    - SQLOutput interface -- provides methods for writing UDT attributes back to a stream
+   - SQLData interface -- specifies the mapping of a UDT to an instance of this class
+   - SQLInput interface -- provides methods for reading UDT attributes from a stream
+   - SQLOutput interface -- provides methods for writing UDT attributes back to a stream
 6. Metadata
-    - DatabaseMetaData interface -- provides information about the database server.
-    - ResultSetMetaData interface -- provides information about the columns of a ResultSet object.Contains info about ResultSet, including attribute names and types.
-    - ParameterMetaData interface -- provides information about the parameters to PreparedStatement commands
+   - DatabaseMetaData interface -- provides information about the database server.
+   - ResultSetMetaData interface -- provides information about the columns of a ResultSet object.Contains info about ResultSet, including attribute names and types.
+   - ParameterMetaData interface -- provides information about the parameters to PreparedStatement commands
 7. Exceptions
-    - SQLException -- thrown by most methods when there is a problem accessing data and by some methods for other reasons
-    - SQLWarning -- thrown to indicate a warning
-    - DataTruncation -- thrown to indicate that data may have been truncated
-    - BatchUpdateException -- thrown to indicate that not all commands in a batch update executed successfully
+   - SQLException -- thrown by most methods when there is a problem accessing data and by some methods for other reasons
+   - SQLWarning -- thrown to indicate a warning
+   - DataTruncation -- thrown to indicate that data may have been truncated
+   - BatchUpdateException -- thrown to indicate that not all commands in a batch update executed successfully
 
 A JDBC application loads an appropriate driver using the `Driver interface`, connects to the database using the `Connection interface`, creates and executes SQL statements using the `Statement interface`, and processes the result using the `ResultSet interface` if the statements return results. Note that some statements, such as SQL data definition statements and SQL data modification statements, do not return results.Methods like getInt(), getString(), etc., are used to extract column values.
 
@@ -99,7 +97,7 @@ Class.forName("com.mysql.jdbc.Driver")
 
 **Connecting to Database**:- The first step in doing anything with a database is connecting to it.
 
-*Building a JDBC URL*:- To access a website, you need to know its URL. To access your email, you need to know your username and password. JDBC is no different. To access a database, you need to know this information about it.Unlike web URLs, JDBC URLs have a variety of formats. They have three parts in common. The first piece is always the same. It is the protocol `jdbc`.The second part is the subprotocol, which is the `name of the database`, such as hsqldb, mysql, or postgres. The third part is the subname, which is a database-­specific format. Colons (:) separate the three parts.The subname typically contains `information about the database` such as its location and/or name. The syntax varies. You need to know about the three main parts. You don’t need to memorize the subname formats.
+_Building a JDBC URL_:- To access a website, you need to know its URL. To access your email, you need to know your username and password. JDBC is no different. To access a database, you need to know this information about it.Unlike web URLs, JDBC URLs have a variety of formats. They have three parts in common. The first piece is always the same. It is the protocol `jdbc`.The second part is the subprotocol, which is the `name of the database`, such as hsqldb, mysql, or postgres. The third part is the subname, which is a database-­specific format. Colons (:) separate the three parts.The subname typically contains `information about the database` such as its location and/or name. The syntax varies. You need to know about the three main parts. You don’t need to memorize the subname formats.
 
 ```java
 jdbc:postgresql://localhost/zoo
@@ -110,7 +108,7 @@ jdbc:mysql://localhost:3306/zoo?profileSQL=true
 
 NOTE:- Port is optional when using the default location.
 
-*Getting a Database Connection*:- To connect to a database, use the static method getConnection(databaseURL) in the DriverManager class, as follows:
+_Getting a Database Connection_:- To connect to a database, use the static method getConnection(databaseURL) in the DriverManager class, as follows:
 
 ```java
 Connection connection = DriverManager.getConnection(databaseURL);//where databaseURL is the unique identifier of the database on the Internet.
@@ -127,7 +125,6 @@ By default, a new connection is in autocommit mode, and all its SQL statements a
 
 Note: When configuring a Connection, JDBC applications should use the appropriate Connection method such as setAutoCommit or setTransactionIsolation. Applications should not invoke SQL commands directly to change the connection's configuration when there is a JDBC method available. By default a Connection object is in auto-commit mode, which means that it automatically commits changes after executing each statement. If auto-commit mode has been disabled, the method commit must be called explicitly in order to commit changes; otherwise, database changes will not be saved.
 
-
 **Statements**:- If a Connection object can be envisioned as a cable linking your program to a database, an object of Statement can be viewed as a cart that delivers SQL statements for execution by the database and brings the result back to the program.
 Once a connection to a particular database is established, it can be used to send SQL statements from your program to the database. The `Statement interface` is used to execute static SQL statements that don’t contain any parameters. The `PreparedStatement interface`, extending Statement, is used to execute a precompiled SQL statement with or without parameters.Since the SQL statements are precompiled, they are efficient for repeated executions.A PreparedStatement object is created using the prepareStatement method in the Connection interface.
 Once a Connection object is created,you can create statements for executing SQL statements as follows:
@@ -138,11 +135,12 @@ Statement statement = connection.createStatement();
 
 `Statement createStatement()` - Creates a Statement object for sending SQL statements to the database. SQL statements without parameters are normally executed using Statement objects.The object used for executing a static SQL statement and returning the results it produces.If the same SQL statement is executed many times, it may be more efficient to use a PreparedStatement object.Result sets created using the returned Statement object will by default be type TYPE_FORWARD_ONLY and have a concurrency level of CONCUR_READ_ONLY. The holdability of the created result sets can be determined by calling getHoldability.
 
-Each time a Java application sends a new SQL statement to the database server,the server checks the statement for syntax errors,prepares a plan for executing the statement, and executes the statement.If same statement is sent again,though,the database server checks to see whether it has already received one exactly like that.If so,server doesn't have to check its syntax and prepare an execution plan for it so the server just executes it.This improves performance of database operations.To take advantage of this database feature,Java provides for use of *prepared statements*.This feature lets you send statements to the database server that get executed repeatedly by accepting parameter values sent to it.That improves databse performance because the database server only has to check the syntax plan for each statement.
+Each time a Java application sends a new SQL statement to the database server,the server checks the statement for syntax errors,prepares a plan for executing the statement, and executes the statement.If same statement is sent again,though,the database server checks to see whether it has already received one exactly like that.If so,server doesn't have to check its syntax and prepare an execution plan for it so the server just executes it.This improves performance of database operations.To take advantage of this database feature,Java provides for use of _prepared statements_.This feature lets you send statements to the database server that get executed repeatedly by accepting parameter values sent to it.That improves databse performance because the database server only has to check the syntax plan for each statement.
 
 `PreparedStatement prepareStatement(String sql)`: Creates a PreparedStatement object for sending parameterized SQL statements to the database.A SQL statement with or without IN parameters can be pre-compiled and stored in a PreparedStatement object. This object can then be used to efficiently execute this statement multiple times.Result sets created using the returned PreparedStatement object will by default be type TYPE_FORWARD_ONLY and have a concurrency level of CONCUR_READ_ONLY. The holdability of the created result sets can be determined by calling getHoldability.
 Note: This method is optimized for handling parametric SQL statements that benefit from precompilation. If the driver supports precompilation, the method prepareStatement will send the statement to the database for precompilation. Some drivers may not support precompilation. In this case, the statement may not be sent to the database until the PreparedStatement object is executed. This has no direct effect on users; however, it does affect which methods throw certain SQLException objects.
 While it is possible to run SQL directly with Statement, you shouldn’t.PreparedStatement is far superior for the following reasons:
+
 1. Performance: In most programs, you run similar queries multiple times. When you use PreparedStatement, the database software often devises a plan to run the query well and remembers it.
 2. Security: You are protected against an attack called SQL injection when using a PreparedStatement correctly
 3. Readability: It’s nice not to have to deal with string concatenation in building a query string with lots of parameters.
@@ -155,9 +153,8 @@ Note: This method is optimized for handling stored procedure call statements. So
 
 The object used for executing a static SQL statement to db server for execution and returning the results it produces.By default, only one ResultSet object per Statement object can be open at the same time. Therefore, if the reading of one ResultSet object is interleaved with the reading of another, each must have been generated by different Statement objects. All execution methods in the Statement interface implicitly close a current ResultSet object of the statement if an open one exists.
 
-
 **Modifying Data**:- SQL data definition language (DDL) and update statements can be executed using executeUpdate(String sql), and an SQL query statement can be executed using executeQuery(String sql). The result of the query is returned in ResultSet.
-`Update, Insert and Delete Data`:- To modify data in database,you use the *executeUpdate* method of Statement object to execute SQL statements that add,update and delete data.Since this method has been part of Java since 1.0 of JDBC,it should work for all JDBC drivers.The method takes the SQL statement to run as a parameter. It returns the number of rows that were inserted, deleted, or changed.Although there are some newer methods that require less SQL code,they may not work properly with all JDBC drivers.The executeUpdate returns an int value that identifies the number of records affected by SQL statement.When you work with the executeUpdate method, you just pass an SQL statement to the database.
+`Update, Insert and Delete Data`:- To modify data in database,you use the _executeUpdate_ method of Statement object to execute SQL statements that add,update and delete data.Since this method has been part of Java since 1.0 of JDBC,it should work for all JDBC drivers.The method takes the SQL statement to run as a parameter. It returns the number of rows that were inserted, deleted, or changed.Although there are some newer methods that require less SQL code,they may not work properly with all JDBC drivers.The executeUpdate returns an int value that identifies the number of records affected by SQL statement.When you work with the executeUpdate method, you just pass an SQL statement to the database.
 
 ```java
 Statement statement = connection.createStatement();
@@ -168,7 +165,7 @@ String query = "INSERT INTO Product (ProductCode, ProductDescription, ProductPri
 int rowCount = statement.executeUpdate(query);
 
 // Update a record
-String query = "UPDATE Product SET " + "ProductCode = '" + product.getCode() + "', " + "ProductDescription = '" + product.getDescription() + " ', " + 
+String query = "UPDATE Product SET " + "ProductCode = '" + product.getCode() + "', " + "ProductDescription = '" + product.getDescription() + " ', " +
         "ProductPrice = '" + product.getPrice() + " '" + "WHERE ProductCode = '" + product.getCode() + "'";
 int rowCount = statement.executeUpdate(query);
 
@@ -224,11 +221,12 @@ try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GE
 ```
 
 Batch performance notes:
+
 - Run batches inside a transaction.
 - Use moderate batch sizes (for example 100 to 1000).
 - For very large imports, stream records instead of loading all rows in memory.
 
-**Retrieving Data**:- Once you connect to a database, you're ready to retrieve data.To retrieve data in database,you use the *executeQuery* method of Statement object to execute SQL statements that retrieves data.
+**Retrieving Data**:- Once you connect to a database, you're ready to retrieve data.To retrieve data in database,you use the _executeQuery_ method of Statement object to execute SQL statements that retrieves data.
 
 ```java
 Statement statement = connection.createStatement();
@@ -308,11 +306,9 @@ try (ResultSet rs = ps.executeQuery()) {
 
 Cancellation can be triggered with `Statement.cancel()` (typically from another thread). SQLState and vendor error code values help classify retryable versus non-retryable failures.
 
-
 **Database Metadata**:- The database metadata such as database URL, username, JDBC driver name can be obtained using the DatabaseMetaData interface and result set metadata such as table
 column count and column names can be obtained using the ResultSetMetaData interface.
 JDBC provides the DatabaseMetaData interface for obtaining database-wide information,and the ResultSetMetaData interface for obtaining information on a specific ResultSet.
-
 
 **Controlling Data with Transactions**:- Until now, any changes we made to the database took effect right away. A commit is like saving a file.However, you can change this behavior to control commits yourself. A transaction is when one or more statements are grouped with the final results committed or rolled back. Rollback is like closing a file without saving. All the changes from the start of the transaction are discarded.
 
@@ -339,6 +335,7 @@ conn.rollback(sp1);
 You can only use savepoints when you are controlling the transaction.The name is optional and typically included in the toString() if you print the savepoint reference.
 
 Connection APIs for transactions:-
+
 - setAutoCommit(boolean b) - Sets mode for whether to commit right away.
 - commit() - Saves data in database.
 - rollback() - Gets rid of statements already made.
@@ -362,15 +359,14 @@ conn.commit();
 
 Practical rule: start with `READ_COMMITTED`, increase isolation only for proven consistency anomalies, then reassess latency and lock behavior.
 
-
 **Closing Database Resources**:- Resource Management:-The try-with-resources statement ensures that the Connection, PreparedStatement, and ResultSet objects are closed automatically, avoiding resource leaks.
 The resources need to be closed in a specific order. The ResultSet is closed first, followed by the PreparedStatement (or CallableStatement) and then the Connection.
 While it is a good habit to close all three resources, it isn’t strictly necessary.Closing a JDBC resource should close any resources that it created. In particular, the following are true:
+
 1. Closing a Connection also closes PreparedStatement (or CallableStatement) and ResultSet.
 2. Closing a PreparedStatement (or CallableStatement) also closes the ResultSet.
 
 It is important to close resources in the right order. This avoids both resource leaks and exceptions.
-
 
 Transaction pattern with rollback safety:-
 
@@ -404,7 +400,6 @@ public void transfer(DataSource dataSource, String fromId, String toId, BigDecim
     }
 }
 ```
-
 
 Code style for this layer:
 
@@ -484,9 +479,7 @@ try (Connection conn = DriverManager.getConnection(url, user, pass)) {
 }
 ```
 
-
---------------
-
+---
 
 ## javax.sql (DataSource and Pooling)
 
@@ -502,6 +495,7 @@ The javax.sql package provides for the following:
 5. ConnectionPoolDataSource: Provides connection pooling support.
 
 Improvement over `java.sql`:
+
 - Better connection lifecycle management.
 - Better scalability under concurrency.
 - Externalized connection configuration.
@@ -512,8 +506,8 @@ Use Case:
 - Foundation for higher-level frameworks like JPA and Spring Data.
 
 - **Using a DataSource Object to Make a Connection**:- The javax.sql package provides the preferred way to make a connection with a data source. The DriverManager class, the original mechanism, is still valid, and code using it will continue to run. However, the newer DataSource mechanism is preferred because it offers many advantages over the DriverManager mechanism.These are the main advantages of using a DataSource object to make a connection:
-    1. Changes can be made to a data source's properties, which means that it is not necessary to make changes in application code when something about the data source or driver changes.(DataSource can be registered with a naming service (like JNDI), allowing you to change database properties without touching your application code.)
-    2. Connection and Statement pooling and distributed transactions are available through a DataSource object that is implemented to work with the middle-tier infrastructure.Connections made through the DriverManager do not have connection and statement pooling or distributed transaction capabilities.
+  1. Changes can be made to a data source's properties, which means that it is not necessary to make changes in application code when something about the data source or driver changes.(DataSource can be registered with a naming service (like JNDI), allowing you to change database properties without touching your application code.)
+  2. Connection and Statement pooling and distributed transactions are available through a DataSource object that is implemented to work with the middle-tier infrastructure.Connections made through the DriverManager do not have connection and statement pooling or distributed transaction capabilities.
 
 A DataSource object can be implemented to work with the middle tier infrastructure so that the connections it produces will be pooled for reuse. An application that uses such a DataSource implementation will automatically get a connection that participates in connection pooling. A DataSource object can also be implemented to work with the middle tier infrastructure so that the connections it produces can be used for distributed transactions without any special coding.
 A logical name for the data source is registered with a naming service that uses the Java Naming and Directory InterfaceTM (JNDI) API, usually by a system administrator or someone performing the duties of a system administrator. An application can retrieve the DataSource object it wants by doing a lookup on the logical name that has been registered for it. The application can then use the DataSource object to create a connection to the physical data source it represents.
@@ -571,10 +565,10 @@ The `connection pool manager`, a facility in the middle tier of a three-tier arc
 If the connection pool manager supports Statement pooling, for PreparedStatements, which can be determined by invoking the method DatabaseMetaData.supportsStatementPooling, the connection pool manager will register as a StatementEventListener object with the new PooledConnection object. When the PreparedStatement is closed or there is an error, the connection pool manager (being a listener) gets a notification that includes a StatementEvent object.
 
 - How Connection Pooling Works
-    1. Pool Initialization:- At application startup, a pool of database connections is created and managed by a connection pooling library or framework.
-    2. Connection Reuse:- When an application needs to interact with the database, it requests a connection from the pool.The application uses the connection to execute queries or updates.
-    3. Connection Return:- After completing its task, the application returns the connection to the pool instead of closing it.The connection is now available for reuse by other parts of the application.
-    4. Dynamic Management:- The pool dynamically manages the number of connections based on demand, creating new connections or closing unused ones when necessary.
+  1. Pool Initialization:- At application startup, a pool of database connections is created and managed by a connection pooling library or framework.
+  2. Connection Reuse:- When an application needs to interact with the database, it requests a connection from the pool.The application uses the connection to execute queries or updates.
+  3. Connection Return:- After completing its task, the application returns the connection to the pool instead of closing it.The connection is now available for reuse by other parts of the application.
+  4. Dynamic Management:- The pool dynamically manages the number of connections based on demand, creating new connections or closing unused ones when necessary.
 
 Benefits of Connection Pooling
 
@@ -610,11 +604,10 @@ spring.datasource.hikari.leak-detection-threshold=5000
 ```
 
 - `Common Connection Pooling Libraries`:- Although you can write code for your own connection pool,this code is already available from third-party sources.As a result,you always want to use a connection pool already developed and tested by someone else.Then,you can install and customize that connection pool so it works with your database.
-    - HikariCP:-A lightweight and fast connection pooling library.Highly efficient and widely used in modern applications.
-    - Apache DBCP (Database Connection Pooling):-Part of Apache Commons, offering a robust pooling mechanism.
-    - C3P0:-A reliable connection pooling library with extensive configuration options.
-    - Tomcat JDBC Connection Pool:-A connection pooling implementation provided by the Apache Tomcat project.
-
+  - HikariCP:-A lightweight and fast connection pooling library.Highly efficient and widely used in modern applications.
+  - Apache DBCP (Database Connection Pooling):-Part of Apache Commons, offering a robust pooling mechanism.
+  - C3P0:-A reliable connection pooling library with extensive configuration options.
+  - Tomcat JDBC Connection Pool:-A connection pooling implementation provided by the Apache Tomcat project.
 
 **Distributed Transactions** - This allows a single transaction to span multiple databases or resources (e.g., updating a database and sending a message to a queue simultaneously).As with pooled connections, connections made via a DataSource object that is implemented to work with the middle tier infrastructure may participate in distributed transactions. This gives an application the ability to involve data sources on multiple servers in a single transaction.
 The classes and interfaces used for distributed transactions are:- XADataSource, XAConnection.These interfaces are used by the transaction manager; an application does not use them directly.
@@ -624,23 +617,23 @@ An application does not need to do anything special to participate in a distribu
 
 Transactions in pooled connections work the same as normal JDBC transactions, but with one critical constraint:- The connection is reused, so its state must be reset before returning to the pool.
 
-**Rowsets** -  These are enhanced versions of the standard ResultSet. They allow you to work with data even when disconnected from the database and are easier to pass around as JavaBeans.The RowSet interface works with various other classes and interfaces behind the scenes. These can be grouped into three categories.
+**Rowsets** - These are enhanced versions of the standard ResultSet. They allow you to work with data even when disconnected from the database and are easier to pass around as JavaBeans.The RowSet interface works with various other classes and interfaces behind the scenes. These can be grouped into three categories.
 
 - `Event Notification`:-
-    - RowSetListener`:- A RowSet object is a JavaBeansTM component because it has properties and participates in the JavaBeans event notification mechanism. The RowSetListener interface is implemented by a component that wants to be notified about events that occur to a particular RowSet object. Such a component registers itself as a listener with a rowset via the RowSet.addRowSetListener method.
+  - RowSetListener`:- A RowSet object is a JavaBeansTM component because it has properties and participates in the JavaBeans event notification mechanism. The RowSetListener interface is implemented by a component that wants to be notified about events that occur to a particular RowSet object. Such a component registers itself as a listener with a rowset via the RowSet.addRowSetListener method.
     When the RowSet object changes one of its rows, changes all of it rows, or moves its cursor, it also notifies each listener that is registered with it. The listener reacts by carrying out its implementation of the notification method called on it.
-    - RowSetEvent:- As part of its internal notification process, a RowSet object creates an instance of RowSetEvent and passes it to the listener. The listener can use this RowSetEvent object to find out which rowset had the event.
+  - RowSetEvent:- As part of its internal notification process, a RowSet object creates an instance of RowSetEvent and passes it to the listener. The listener can use this RowSetEvent object to find out which rowset had the event.
 - `Metadata`:-
-    - RowSetMetaData`:- This interface, derived from the ResultSetMetaData interface, provides information about the columns in a RowSet object. An application can use RowSetMetaData methods to find out how many columns the rowset contains and what kind of data each column can contain.
+  - RowSetMetaData`:- This interface, derived from the ResultSetMetaData interface, provides information about the columns in a RowSet object. An application can use RowSetMetaData methods to find out how many columns the rowset contains and what kind of data each column can contain.
     The RowSetMetaData interface provides methods for setting the information about columns, but an application would not normally use these methods. When an application calls the RowSet method execute, the RowSet object will contain a new set of rows, and its RowSetMetaData object will have been internally updated to contain information about the new columns.
 - `The Reader/Writer Facility`:- A RowSet object that implements the RowSetInternal interface can call on the RowSetReader object associated with it to populate itself with data. It can also call on the RowSetWriter object associated with it to write any changes to its rows back to the data source from which it originally got the rows. A rowset that remains connected to its data source does not need to use a reader and writer because it can simply operate on the data source directly.
-    - RowSetInternal:- By implementing the RowSetInternal interface, a RowSet object gets access to its internal state and is able to call on its reader and writer. A rowset keeps track of the values in its current rows and of the values that immediately preceded the current ones, referred to as the original values. A rowset also keeps track of (1) the parameters that have been set for its command and (2) the connection that was passed to it, if any. A rowset uses the RowSetInternal methods behind the scenes to get access to this information. An application does not normally invoke these methods directly.
-    - RowSetReader:- A disconnected RowSet object that has implemented the RowSetInternal interface can call on its reader (the RowSetReader object associated with it) to populate it with data. When an application calls the RowSet.execute method, that method calls on the rowset's reader to do much of the work. Implementations can vary widely, but generally a reader makes a connection to the data source, reads data from the data source and populates the rowset with it, and closes the connection. A reader may also update the RowSetMetaData object for its rowset. The rowset's internal state is also updated, either by the reader or directly by the method RowSet.execute.
-    - RowSetWriter:- A disconnected RowSet object that has implemented the RowSetInternal interface can call on its writer (the RowSetWriter object associated with it) to write changes back to the underlying data source. Implementations may vary widely, but generally, a writer will do the following:
-        1. Make a connection to the data source
-        2. Check to see whether there is a conflict, that is, whether a value that has been changed in the rowset has also been changed in the data source
-        3. Write the new values to the data source if there is no conflict
-        4. Close the connection
+  - RowSetInternal:- By implementing the RowSetInternal interface, a RowSet object gets access to its internal state and is able to call on its reader and writer. A rowset keeps track of the values in its current rows and of the values that immediately preceded the current ones, referred to as the original values. A rowset also keeps track of (1) the parameters that have been set for its command and (2) the connection that was passed to it, if any. A rowset uses the RowSetInternal methods behind the scenes to get access to this information. An application does not normally invoke these methods directly.
+  - RowSetReader:- A disconnected RowSet object that has implemented the RowSetInternal interface can call on its reader (the RowSetReader object associated with it) to populate it with data. When an application calls the RowSet.execute method, that method calls on the rowset's reader to do much of the work. Implementations can vary widely, but generally a reader makes a connection to the data source, reads data from the data source and populates the rowset with it, and closes the connection. A reader may also update the RowSetMetaData object for its rowset. The rowset's internal state is also updated, either by the reader or directly by the method RowSet.execute.
+  - RowSetWriter:- A disconnected RowSet object that has implemented the RowSetInternal interface can call on its writer (the RowSetWriter object associated with it) to write changes back to the underlying data source. Implementations may vary widely, but generally, a writer will do the following:
+    1. Make a connection to the data source
+    2. Check to see whether there is a conflict, that is, whether a value that has been changed in the rowset has also been changed in the data source
+    3. Write the new values to the data source if there is no conflict
+    4. Close the connection
 
 The RowSet interface may be implemented in any number of ways, and anyone may write an implementation. Developers are encouraged to use their imaginations in coming up with new ways to use rowsets.
 
@@ -667,6 +660,7 @@ rowSet.updateRow();
 ```
 
 Types in javax.sql.rowset
+
 - CachedRowSet – disconnected, most used
 - JdbcRowSet – connected, like ResultSet
 - WebRowSet – XML-based
@@ -710,9 +704,7 @@ public int deleteProduct(DataSource dataSource, String productCode) throws SQLEx
 }
 ```
 
-
-------------
-
+---
 
 ## Spring Database
 
@@ -731,6 +723,7 @@ In addition to JDBC exceptions, Spring can also wrap Hibernate-specific exceptio
 One way Spring helps you insulate your data-access tier from the rest of your application is by providing a consistent exception hierarchy that’s used across all of its supported persistence options.You can’t do anything with JDBC without being forced to catch SQLException. SQLException means something went wrong while trying to access a database. But there’s little about that exception that tells you what went wrong or how to deal with it.
 
 Some common problems that might cause a SQLException to be thrown include these:
+
 1. The application is unable to connect to the database.
 2. The query being performed has errors in its syntax.
 3. The tables and/or columns referred to in the query don’t exist.
@@ -789,7 +782,6 @@ public class JdbcMovieFinder implements MovieFinder {
 }
 ```
 
-
 ### Spring JDBC
 
 Introduced in the early Spring Framework days. It handles the opening/closing connections and translating SQL exceptions into Spring’s Hierarchy.
@@ -803,9 +795,9 @@ The [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/current/javado
 - `JdbcTemplate`, `NamedParameterJdbcTemplate`, `RowMapper`.
 
 Improvement over `javax.sql`:
+
 - Same SQL control, less ceremony.
 - Consistent exception translation (`DataAccessException`).
-
 
 `NamedParameterJdbcTemplate, SimpleJdbcInsert, and SimpleJdbcCall`:-
 
@@ -813,26 +805,24 @@ Improvement over `javax.sql`:
 2. `SimpleJdbcInsert` reduces insert boilerplate.
 3. `SimpleJdbcCall` simplifies stored procedure calls.
 
-
 - **JDBC database access**:- You can choose among several approaches to form the basis for your JDBC database access. In addition to three flavors of the JdbcTemplate, a new SimpleJdbcInsert and SimplejdbcCall approach optimizes database metadata, and the RDBMS Object style takes a more object-oriented approach similar to that of JDO Query design.All approaches require a JDBC 2.0-compliant driver, and some advanced features require a JDBC 3.0 driver.
-    1. JdbcTemplate is the classic Spring JDBC approach and the most popular. This "lowest level" approach and all others use a JdbcTemplate, this class provides simple access to a database through JDBC and simple indexed-parameter queries.
-    2. NamedParameterJdbcTemplate wraps a JdbcTemplate to provide named parameters instead of the traditional JDBC "?" placeholders. This approach provides better documentation and ease of use when you have multiple parameters for an SQL statement.This JDBC template class enables you to perform queries where values are bound to named parameters in SQL, rather than indexed parameters.
-    3. SimpleJdbcInsert and SimpleJdbcCall optimize database metadata to limit the amount of necessary configuration. This approach simplifies coding so that you only need to provide the name of the table or procedure and provide a map of parameters matching the column names. This only works if the database provides adequate metadata. If the database doesn’t provide this metadata, you will have to provide explicit configuration of the parameters.
-    4. RDBMS Objects including MappingSqlQuery, SqlUpdate and StoredProcedure requires you to create reusable and thread-safe objects during initialization of your data access layer. This approach is modeled after JDO Query wherein you define your query string, declare parameters, and compile the query. Once you do that, execute methods can be called multiple times with various parameter values passed in.
-    5. SimpleJdbcTemplate—This version of the JDBC template takes advantage of Java 5 features such as autoboxing, generics, and variable parameter lists to simplify how a JDBC template is used.
+  1. JdbcTemplate is the classic Spring JDBC approach and the most popular. This "lowest level" approach and all others use a JdbcTemplate, this class provides simple access to a database through JDBC and simple indexed-parameter queries.
+  2. NamedParameterJdbcTemplate wraps a JdbcTemplate to provide named parameters instead of the traditional JDBC "?" placeholders. This approach provides better documentation and ease of use when you have multiple parameters for an SQL statement.This JDBC template class enables you to perform queries where values are bound to named parameters in SQL, rather than indexed parameters.
+  3. SimpleJdbcInsert and SimpleJdbcCall optimize database metadata to limit the amount of necessary configuration. This approach simplifies coding so that you only need to provide the name of the table or procedure and provide a map of parameters matching the column names. This only works if the database provides adequate metadata. If the database doesn’t provide this metadata, you will have to provide explicit configuration of the parameters.
+  4. RDBMS Objects including MappingSqlQuery, SqlUpdate and StoredProcedure requires you to create reusable and thread-safe objects during initialization of your data access layer. This approach is modeled after JDO Query wherein you define your query string, declare parameters, and compile the query. Once you do that, execute methods can be called multiple times with various parameter values passed in.
+  5. SimpleJdbcTemplate—This version of the JDBC template takes advantage of Java 5 features such as autoboxing, generics, and variable parameter lists to simplify how a JDBC template is used.
 
 In terms of databases, Spring Data JDBC requires a dialect to abstract common SQL functionality over vendor-specific flavours. Spring Data JDBC includes direct support for the following databases:- DB2,H2,HSQLDB,MariaDB,Microsoft SQL Server,MySQL,Oracle,Postgres
 
 - `package hierachry`:- The Spring Framework’s JDBC abstraction framework consists of four different packages, namely core, datasource, object, and support.
-    - The org.springframework.jdbc.core package contains the JdbcTemplate class and its various callback interfaces, plus a variety of related classes. A subpackage named org.springframework.jdbc.core.simple contains the SimpleJdbcInsert and SimpleJdbcCall classes. Another subpackage named org.springframework.jdbc.core.namedparam contains the NamedParameterJdbcTemplate class and the related support classes.
-    - The org.springframework.jdbc.datasource package contains a utility class for easy DataSource access, and various simple DataSource implementations that can be used for testing and running unmodified JDBC code outside of a Java EE container. A subpackage named org.springfamework.jdbc.datasource.embedded provides support for creating in-memory database instances using Java database engines such as HSQL and H2.
-    - The org.springframework.jdbc.object package contains classes that represent RDBMS queries, updates, and stored procedures as thread safe, reusable objects.
-    - The org.springframework.jdbc.support package provides SQLException translation functionality and some utility classes. Exceptions thrown during JDBC processing are translated to exceptions defined in the org.springframework.dao package. This means that code using the Spring JDBC abstraction layer does not need to implement JDBC or RDBMS-specific error handling. All translated exceptions are unchecked, which gives you the option of catching the exceptions from which you can recover while allowing other exceptions to be propagated to the caller.
-
+  - The org.springframework.jdbc.core package contains the JdbcTemplate class and its various callback interfaces, plus a variety of related classes. A subpackage named org.springframework.jdbc.core.simple contains the SimpleJdbcInsert and SimpleJdbcCall classes. Another subpackage named org.springframework.jdbc.core.namedparam contains the NamedParameterJdbcTemplate class and the related support classes.
+  - The org.springframework.jdbc.datasource package contains a utility class for easy DataSource access, and various simple DataSource implementations that can be used for testing and running unmodified JDBC code outside of a Java EE container. A subpackage named org.springfamework.jdbc.datasource.embedded provides support for creating in-memory database instances using Java database engines such as HSQL and H2.
+  - The org.springframework.jdbc.object package contains classes that represent RDBMS queries, updates, and stored procedures as thread safe, reusable objects.
+  - The org.springframework.jdbc.support package provides SQLException translation functionality and some utility classes. Exceptions thrown during JDBC processing are translated to exceptions defined in the org.springframework.dao package. This means that code using the Spring JDBC abstraction layer does not need to implement JDBC or RDBMS-specific error handling. All translated exceptions are unchecked, which gives you the option of catching the exceptions from which you can recover while allowing other exceptions to be propagated to the caller.
 
 **JDBC templates**:- Spring’s JDBC framework will clean up your JDBC code by shouldering the burden of resource management and exception handling. This leaves you free to write only the code necessary to move data to and from the database.Spring framework provides JdbcTemplate class that contains many convenient methods for regular tasks like- converting data into primitives or objects, executing prepared or callable statements etc.This class makes it very easy to work with database in our Application and it also provides good support for custom error handling in database access code.
 
-*JdbcTemplate*:- Spring JDBC support is rooted in the `JdbcTemplate` class. JdbcTemplate provides a means by which developers can perform SQL operations against a relational database without all the ceremony and boilerplate typically required when working with JDBC.
+_JdbcTemplate_:- Spring JDBC support is rooted in the `JdbcTemplate` class. JdbcTemplate provides a means by which developers can perform SQL operations against a relational database without all the ceremony and boilerplate typically required when working with JDBC.
 Although JDBC gives you an API that works closely with your database, you’re responsible for handling everything related to accessing the database. This includes managing database resources and handling exceptions.Much of JDBC code is boilerplate for creating connections and statements and handling exceptions.
 The fact is that all that JDBC boilerplate code is important. Cleaning up resources and handling errors is what makes data access robust. Without it, errors would go undetected and resources would be left open, leading to unpredictable code and resource leaks.
 
@@ -844,7 +834,6 @@ The JdbcTemplate can be used within a DAO implementation through direct instanti
 
 `Note`:- The DataSource should always be configured as a bean in the Spring IoC container. In the first case the bean is given to the service directly; in the second case it is given to the prepared template.
 All SQL issued by this class is logged at the DEBUG level under the category corresponding to the fully qualified class name of the template instance (typically JdbcTemplate, but it may be different if you are using a custom subclass of the JdbcTemplate class).
-
 
 Examples of JdbcTemplate class usage:-
 
@@ -912,7 +901,6 @@ public List<Map<String, Object>> getList() {
 }
 ```
 
-
 `Updating (INSERT, UPDATE, and DELETE) with JdbcTemplate` - You can use the update(..) method to perform insert, update, and delete operations. Parameter values are usually provided as variable arguments or, alternatively, as an object array.
 
 ```java
@@ -920,7 +908,6 @@ this.jdbcTemplate.update("insert into t_actor (first_name, last_name) values (?,
 this.jdbcTemplate.update("update t_actor set last_name = ? where id = ?","Banjo", 5276L);
 this.jdbcTemplate.update("delete from t_actor where id = ?",Long.valueOf(actorId));
 ```
-
 
 `Other jdbcTemplate operations`:- You can use the execute(..) method to execute any arbitrary SQL, and as such the method is often used for DDL statements. It is heavily overloaded with variants taking callback interfaces, binding variable arrays, and so on.
 
@@ -943,7 +930,6 @@ The following example invokes a simple stored procedure.
 this.jdbcTemplate.update("call SUPPORT.REFRESH_ACTORS_SUMMARY(?)",Long.valueOf(unionId));
 ```
 
-
 `Retrieving auto-generated keys`:- An update() convenience method supports the retrieval of primary keys generated by the database. This support is part of the JDBC 3.0 standard.The method takes a PreparedStatementCreator as its first argument, and this is the way the required insert statement is specified. The other argument is a KeyHolder, which contains the generated key on successful return from the update. There is not a standard single way to create an appropriate PreparedStatement (which explains why the method signature is the way it is).
 
 ```java
@@ -960,7 +946,6 @@ jdbcTemplate.update(
 },
 keyHolder);
 ```
-
 
 Instances of the JdbcTemplate class are threadsafe once configured. This is important because it means that you can configure a single instance of a JdbcTemplate and then safely inject this shared reference into multiple DAOs (or repositories). The JdbcTemplate is stateful, in that it maintains a reference to a DataSource, but this state is not conversational state.
 A common practice when using the JdbcTemplate class (and the associated NamedParameterJdbcTemplate classes) is to configure a DataSource in your Spring configuration file, and then dependency-inject that shared DataSource bean into your DAO classes; the JdbcTemplate is created in the setter for the DataSource. This leads to DAOs that look in part like the following:
@@ -1042,10 +1027,8 @@ http://www.springframework.org/schema/context/spring-context.xsd">
 If you are using Spring’s JdbcDaoSupport class, and your various JDBC-backed DAO classes extend from it, then your sub-class inherits a setDataSource(..) method from the JdbcDaoSupport class.You can choose whether to inherit from this class. The JdbcDaoSupport class is provided as a convenience only.
 Regardless of which of the above template initialization styles you choose to use (or not), it is seldom necessary to create a new instance of a JdbcTemplate class each time you want to execute SQL.Once configured, a JdbcTemplate instance is threadsafe. You may want multiple JdbcTemplate instances if your application accesses multiple databases, which requires multiple DataSources, and subsequently multiple differently configured JdbcTemplates.
 
-
 Here, the DataSource is injected via constructor injection. The dataSource bean being referenced can be any implementation of javax.sql.DataSource.
 Now you can wire the jdbcTemplate bean into your repository and use it to access the database.
-
 
 ```java
 @Repository
@@ -1065,8 +1048,7 @@ Here JdbcSpitterRepository is annotated with @Repository, which qualifies it to 
 Just because you don’t see a lot of boilerplate code doesn’t mean it’s not there. It’s cleverly hidden in the JDBC template class. When the update() method is called, JdbcTemplate gets a connection, creates a statement, and executes the insert SQL.
 Internally, JdbcTemplate catches any SQLExceptions that may be thrown. It then translates the generic SQLException into one of the more specific data-access exceptions.Because Spring’s data-access exceptions are all runtime exceptions, you don’t have to catch them.
 
-
-*NamedParameterJdbcTemplate*:- The NamedParameterJdbcTemplate class adds support for programming JDBC statements using named parameters, as opposed to programming JDBC statements using only classic placeholder ( '?') arguments. The NamedParameterJdbcTemplate class wraps a JdbcTemplate, and delegates to the wrapped JdbcTemplate to do much of its work. This section describes only those areas of the NamedParameterJdbcTemplate class that differ from the JdbcTemplate itself; namely, programming JDBC statements using named parameters.
+_NamedParameterJdbcTemplate_:- The NamedParameterJdbcTemplate class adds support for programming JDBC statements using named parameters, as opposed to programming JDBC statements using only classic placeholder ( '?') arguments. The NamedParameterJdbcTemplate class wraps a JdbcTemplate, and delegates to the wrapped JdbcTemplate to do much of its work. This section describes only those areas of the NamedParameterJdbcTemplate class that differ from the JdbcTemplate itself; namely, programming JDBC statements using named parameters.
 
 ```java
 // some JDBC-backed DAO class...
@@ -1081,9 +1063,7 @@ public int countOfActorsByFirstName(String firstName) {
 }
 ```
 
-
-*SimpleJdbc classes*:- The SimpleJdbcInsert and SimpleJdbcCall classes provide a simplified configuration by taking advantage of database metadata that can be retrieved through the JDBC driver. This means there is less to configure up front, although you can override or turn off the metadata processing if you prefer to provide all the details in your code.
-
+_SimpleJdbc classes_:- The SimpleJdbcInsert and SimpleJdbcCall classes provide a simplified configuration by taking advantage of database metadata that can be retrieved through the JDBC driver. This means there is less to configure up front, although you can override or turn off the metadata processing if you prefer to provide all the details in your code.
 
 **Embedded database support**: The org.springframework.jdbc.datasource.embedded package provides support for embedded Java database engines. Support for HSQL, H2, and Derby is provided natively. You can also use an extensible API to plug in new embedded database types and DataSource implementations.
 An embedded database is useful during the development phase of a project because of its lightweight nature. Benefits include ease of configuration, quick startup time, testability, and the ability to rapidly evolve SQL during development.
@@ -1109,16 +1089,14 @@ db.shutdown()
 ```
 
 - Spring JDBC embedded database support can be extended in two ways:
-    - Implement EmbeddedDatabaseConfigurer to support a new embedded database type, such as Apache Derby.
-    - Implement DataSourceFactory to support a new DataSource implementation, such as a connection pool, to manage embedded database connections.
-
+  - Implement EmbeddedDatabaseConfigurer to support a new embedded database type, such as Apache Derby.
+  - Implement DataSourceFactory to support a new DataSource implementation, such as a connection pool, to manage embedded database connections.
 
 `Using HSQL`:- Spring supports HSQL 1.8.0 and above. HSQL is the default embedded database if no type is specified explicitly. To specify HSQL explicitly, set the type attribute of the embedded-database tag to HSQL. If you are using the builder API, call the setType(EmbeddedDatabaseType) method with EmbeddedDatabaseType.HSQL.
 `Using H2`:- Spring supports the H2 database as well. To enable H2, set the type attribute of the embedded database tag to H2. If you are using the builder API, call the setType(EmbeddedDatabaseType) method with EmbeddedDatabaseType.H2.
 `Using Derby`:- Spring also supports Apache Derby 10.5 and above. To enable Derby, set the type attribute of the embedded-database tag to Derby. If using the builder API, call the setType(EmbeddedDatabaseType) method with EmbeddedDatabaseType.Derby.
 
-
-*Testing data access logic with an embedded database*:- Embedded databases provide a lightweight way to test data access code. The following is a data access unit test template that uses an embedded database:
+_Testing data access logic with an embedded database_:- Embedded databases provide a lightweight way to test data access code. The following is a data access unit test template that uses an embedded database:
 
 ```java
 public class DataAccessUnitTestTemplate {
@@ -1144,7 +1122,7 @@ public class DataAccessUnitTestTemplate {
 }
 ```
 
-*Testing with Testcontainers*:- Embedded databases are useful for fast feedback, but Testcontainers gives production-like integration confidence using real database engines.
+_Testing with Testcontainers_:- Embedded databases are useful for fast feedback, but Testcontainers gives production-like integration confidence using real database engines.
 
 ```java
 @Testcontainers
@@ -1173,7 +1151,6 @@ logging.level.org.springframework.jdbc=DEBUG
 ```
 
 All SQL issued by this class is logged at the DEBUG level under the category corresponding to the fully qualified class name of the template instance (typically JdbcTemplate, but it may be different if you use a custom subclass of the JdbcTemplate class).
-
 
 ```java
 String sql = "SELECT * FROM post WHERE slug = :slug AND time_to_read <= :maxRead";
@@ -1319,7 +1296,6 @@ List<Post> result = namedParameterJdbcTemplate.query(
 );
 ```
 
-
 #### Spring JDBC Client (JdbcClient)
 
 Spring Boot 3.2 adds auto-configuration for Spring Framework's new `JdbcClient`. This is a fluent JdbcClient with common JDBC query and update operations, supporting JDBC-style positional as well as Spring-style named parameters with a convenient unified facade for JDBC PreparedStatement execution.
@@ -1335,7 +1311,6 @@ Optional<Integer> value = client.sql("SELECT AGE FROM CUSTOMER WHERE ID = :id")
     .query(Integer.class)
     .optional();
 ```
-
 
 JdbcClient create/update with named params
 
@@ -1355,9 +1330,9 @@ public int create(Post post) {
 }
 ```
 
-------------------
+---
 
-Create a `Post` record that will represent a single post in our application: 
+Create a `Post` record that will represent a single post in our application:
 
 ```java
 public record Post(
@@ -1380,7 +1355,6 @@ public interface PostService {
 
 }
 ```
-
 
 ```java
 @Service
@@ -1519,7 +1493,6 @@ public class JdbcClientPostService implements PostService {
 }
 ```
 
-
 Refactored: Exception handling helper for SQLState-aware retries
 
 ```java
@@ -1531,8 +1504,7 @@ public boolean isRetryable(SQLException ex) {
 }
 ```
 
-
----------------
+---
 
 ### Spring Data JDBC
 
@@ -1563,7 +1535,6 @@ The Spring Data JDBC project applies core Spring concepts to the development of 
 3. Save operations can rewrite aggregate state, so define aggregate boundaries carefully.
 4. Use callbacks and auditing for cross-cutting domain rules.
 
-
 In terms of databases, Spring Data JDBC requires a dialect to abstract common SQL functionality over vendor-specific flavours. Spring Data JDBC includes direct support for the following databases:- DB2, H2,HSQLDB,MariaDB,Microsoft SQL Server,MySQL,Oracle,PostgreSQL.If you use a different database then your application won’t start up.
 
 `Dialects` - Spring Data JDBC uses implementations of the interface JdbcDialect to encapsulate behavior that is specific to a database or its JDBC driver. By default, the AbstractJdbcConfiguration attempts to determine the dialect from the database configuration by obtaining a connection and registering the correct JdbcDialect. You override AbstractJdbcConfiguration.jdbcDialect(NamedParameterJdbcOperations) to customize dialect selection.
@@ -1571,21 +1542,21 @@ If you use a database for which no dialect is available, then your application w
 
 Dialects are resolved by DialectResolver from a JdbcOperations instance, typically by inspecting Connection.getMetaData().
 You can let Spring auto-discover your JdbcDialect by registering a class that implements org.springframework.data.jdbc.core.dialect.DialectResolver$JdbcDialectProvider through META-INF/spring.factories. DialectResolver discovers dialect provider implementations from the class path using Spring’s SpringFactoriesLoader. To do so:
+
 - Implement your own JdbcDialect.
 - Implement a JdbcDialectProvider returning the JdbcDialect.
 - Register the provider by creating a spring.factories resource under META-INF and perform the registration by adding a line org.springframework.data.jdbc.core.dialect.DialectResolver$JdbcDialectProvider=<fully qualified name of your JdbcDialectProvider>`.
 
 **Repository Abstraction**:-
 
-- *CrudRepository<T, ID>*:- Extends Repository.Provides basic CRUD operations (e.g., save(), findById(), delete()).Interface for generic CRUD operations on a repository for a specific type.Built-in CRUD Methods:-Repositories come with built-in methods for standard CRUD operations:
-    1. save(T entity) - Saves or updates an entity.
-    2. findById(ID id)- Retrieves an entity by its primary key.
-    3. findAll() - Retrieves all entities.
-    4. deleteById(ID id)- Deletes an entity by its primary key.
-    5. delete(T entity) - Deletes a specific entity.
-    6. count() - Returns the count of entities.
-    7. existsById(ID id) - Checks if an entity exists by its primary key.
-
+- _CrudRepository<T, ID>_:- Extends Repository.Provides basic CRUD operations (e.g., save(), findById(), delete()).Interface for generic CRUD operations on a repository for a specific type.Built-in CRUD Methods:-Repositories come with built-in methods for standard CRUD operations:
+  1. save(T entity) - Saves or updates an entity.
+  2. findById(ID id)- Retrieves an entity by its primary key.
+  3. findAll() - Retrieves all entities.
+  4. deleteById(ID id)- Deletes an entity by its primary key.
+  5. delete(T entity) - Deletes a specific entity.
+  6. count() - Returns the count of entities.
+  7. existsById(ID id) - Checks if an entity exists by its primary key.
 
 ```java
 public interface CrudRepository<T, ID> extends Repository<T, ID> {
@@ -1604,7 +1575,7 @@ public interface CrudRepository<T, ID> extends Repository<T, ID> {
 }
 ```
 
-- *ListCrudRepository*:- 
+- _ListCrudRepository_:-
 
 ```java
 public interface ListCrudRepository<T, ID> extends CrudRepository<T, ID> {<S extends T> List<S> saveAll(Iterable<S>);
@@ -1628,9 +1599,9 @@ insert into reposongs_song (artist, released, title, id) values (?, ?, ?, ?)
 ```
 
 `CrudRepository save() Update Existing`:- The CrudRepository.save() method is an "upsert".
-1. if the @Entity is new, the repository will call EntityManager.persist 
-2. if the @Entity exists, the repository will call EntityManager.merge to update the database.
 
+1. if the @Entity is new, the repository will call EntityManager.persist
+2. if the @Entity exists, the repository will call EntityManager.merge to update the database.
 
 ```java
 Song updatedSong = Song.builder()
@@ -1658,30 +1629,29 @@ binding parameter [4] as [INTEGER] - [1]
 EntityManager.merge() performs SELECT to determine if assigned primary key exists and loads that state.
 EntityManager.merge() performs UPDATE to modify state of existing @Entity in database.
 
-
 **Configuration**:- The Spring Data JDBC repositories support can be activated by an annotation through Java configuration, as the following example shows:
 
 ```java
 @Configuration
-@EnableJdbcRepositories //@EnableJdbcRepositories creates implementations for interfaces derived from Repository.                                                      
+@EnableJdbcRepositories //@EnableJdbcRepositories creates implementations for interfaces derived from Repository.
 class ApplicationConfig extends AbstractJdbcConfiguration { //AbstractJdbcConfiguration provides various default beans required by Spring Data JDBC.
 
     //Creates a DataSource connecting to a database. This is required by the following two bean methods.
     @Bean
-    DataSource dataSource() {                                                         
+    DataSource dataSource() {
         EmbeddedDatabaseBuilder builder = new EmbeddedDatabaseBuilder();
         return builder.setType(EmbeddedDatabaseType.HSQL).build();
     }
 
     //Creates the NamedParameterJdbcOperations used by Spring Data JDBC to access the database.
     @Bean
-    NamedParameterJdbcOperations namedParameterJdbcOperations(DataSource dataSource) { 
+    NamedParameterJdbcOperations namedParameterJdbcOperations(DataSource dataSource) {
         return new NamedParameterJdbcTemplate(dataSource);
     }
 
     //Spring Data JDBC utilizes the transaction management provided by Spring JDBC.
     @Bean
-    TransactionManager transactionManager(DataSource dataSource) {                     
+    TransactionManager transactionManager(DataSource dataSource) {
         return new DataSourceTransactionManager(dataSource);
     }
 }
@@ -1691,18 +1661,17 @@ The configuration class in the preceding example sets up an embedded HSQL databa
 
 This configuration can be further simplified by using Spring Boot. With Spring Boot a DataSource is sufficient once the starter spring-boot-starter-data-jdbc is included in the dependencies. Everything else is done by Spring Boot.
 
-
 **Persisting Entities**:- Saving an aggregate can be performed with the CrudRepository.save(…) method. If the aggregate is new, this results in an insert for the aggregate root, followed by insert statements for all directly or indirectly referenced entities.
 
 `Loading Aggregates`:- Spring Data JDBC offers two ways how it can load aggregates:
 
 1. The traditional and before version 3.2 the only way is really simple: Each query loads the aggregate roots, independently if the query is based on a CrudRepository method, a derived query or an annotated query. If the aggregate root references other entities those are loaded with separate statements.
 2. Spring Data JDBC 3.2 allows the use of Single Query Loading. With this an arbitrary number of aggregates can be fully loaded with a single SQL query. This should be significantly more efficient, especially for complex aggregates, consisting of many entities.Currently, Single Query Loading is restricted in different ways:
-    - The aggregate must not have nested collections, this includes Map. The plan is to remove this constraint in the future.
-    - The aggregate must not use AggregateReference or embedded entities. The plan is to remove this constraint in the future.
-    - The database dialect must support it. Of the dialects provided by Spring Data JDBC all but H2 and HSQL support this. H2 and HSQL don’t support analytic functions (aka windowing functions).
-    - It only works for the find methods in CrudRepository, not for derived queries and not for annotated queries. The plan is to remove this constraint in the future.
-    - Single Query Loading needs to be enabled in the JdbcMappingContext, by calling setSingleQueryLoadingEnabled(true).
+   - The aggregate must not have nested collections, this includes Map. The plan is to remove this constraint in the future.
+   - The aggregate must not use AggregateReference or embedded entities. The plan is to remove this constraint in the future.
+   - The database dialect must support it. Of the dialects provided by Spring Data JDBC all but H2 and HSQL support this. H2 and HSQL don’t support analytic functions (aka windowing functions).
+   - It only works for the find methods in CrudRepository, not for derived queries and not for annotated queries. The plan is to remove this constraint in the future.
+   - Single Query Loading needs to be enabled in the JdbcMappingContext, by calling setSingleQueryLoadingEnabled(true).
 
 If any condition is not fulfilled Spring Data JDBC falls back to the default approach of loading aggregates.
 
@@ -1716,16 +1685,14 @@ One important constraint is that, after saving an entity, the entity must not be
 Primary key properties (annotated with @Id) may also be annotated with @Sequence. The presence of the @Sequence annotation indicates that the property’s initial value should be obtained from a database sequence at the time when the object is saved. The ability of the database to generate a sequence is determined by the used database dialect. In the absence of the @Sequence annotation, it is assumed that the value for the corresponding column is automatically generated by the database upon row insertion.
 The following dialects support Sequences:- H2,HSQL,PostgreSQL,DB2,Oracle,Microsoft SQL Server.Note that MySQL does not support sequences.
 
-
 `Template API`:- As an alternative to repositories Spring Data JDBC offers the JdbcAggregateTemplate as a more direct means to load and persist entities in a relational database. To a large extent, repositories use JdbcAggregateTemplate to implement their features.
 
 1. Accessing the JdbcAggregateTemplate - JdbcAggregateTemplate is intended to be used as a Spring bean. If you have set up your application to include Spring Data JDBC, you can configure a dependency on JdbcAggregateTemplate in any Spring bean, and the Spring Framework injects a properly configured instance.
-This includes fragments you use to implement custom methods for your Spring Data Repositories, letting you to use JdbcAggregateTemplate to customize and extend your repositories.
+   This includes fragments you use to implement custom methods for your Spring Data Repositories, letting you to use JdbcAggregateTemplate to customize and extend your repositories.
 2. Persisting - JdbcAggregateTemplate offers three types of methods for persisting entities: save, insert, and update. Each comes in two flavors: Operating on single aggregates, named exactly as mentioned above, and with an All suffix operation on an Iterable.save does the same as the method of same name in a repository.insert and update skip the test if the entity is new and assume a new or existing aggregate as indicated by their names.
 3. Querying - JdbcAggregateTemplate offers a considerable array of methods for querying aggregates and about collections of aggregates. There is one type of method that requires special attention. That’s the methods taking a Query as an argument. They allow the execution of programmatically constructed queries, as follows:- template.findOne(query(where("name").is("Gandalf")), Person.class);
-    - The Query returned by the query method defines the list of columns to select, a where clause (through a CriteriaDefinition), and specification of limit and offset clauses.
-    - The Criteria class, of which where is a static member, provides implementations of org.springframework.data.relational.core.query.CriteriaDefinition[], which represent the where-clause of the query.
-
+   - The Query returned by the query method defines the list of columns to select, a where clause (through a CriteriaDefinition), and specification of limit and offset clauses.
+   - The Criteria class, of which where is a static member, provides implementations of org.springframework.data.relational.core.query.CriteriaDefinition[], which represent the where-clause of the query.
 
 `Optimistic Locking`:- Spring Data supports optimistic locking by means of a numeric attribute that is annotated with @Version on the aggregate root. Whenever Spring Data saves an aggregate with such a version attribute two things happen:
 
@@ -1736,8 +1703,7 @@ Also, the version attribute gets increased both in the entity and in the databas
 
 During deletes the version check also applies but no version is increased.
 
-
-`Example`:- First you will need to update the `Post` Record with the appropriate Spring Data annotations: 
+`Example`:- First you will need to update the `Post` Record with the appropriate Spring Data annotations:
 
 ```java
 public record Post(
@@ -1755,7 +1721,7 @@ public record Post(
 }
 ```
 
-Create `PostRepository.java` which will give us all of the CRUD functionality we need out of the box. You can also use Query Derivation to define your own custom queries. 
+Create `PostRepository.java` which will give us all of the CRUD functionality we need out of the box. You can also use Query Derivation to define your own custom queries.
 
 ```java
 public interface PostRepository extends ListCrudRepository<Post,Integer> {
@@ -1789,7 +1755,6 @@ public class Application {
 
 }
 ```
-
 
 ```java
 @Component
@@ -1834,15 +1799,11 @@ You may also want to set the logging level to DEBUG to see some additional infor
 
 logging.level.org.springframework.jdbc=DEBUG
 
-
 **Schema Creation**:- When working with SQL databases, the schema is an essential part. Spring Data JDBC supports a wide range of schema options yet when starting with a domain model it can be challenging to come up with an initial domain model. To assist you with a code-first approach, Spring Data JDBC ships with an integration to create database change sets using Liquibase.
-
 
 **Transactionality**:- The methods of CrudRepository instances are transactional by default. For reading operations, the transaction configuration readOnly flag is set to true. All others are configured with a plain @Transactional annotation so that default transaction configuration applies If you need to tweak transaction configuration for one of the methods declared in a repository, redeclare the method in your repository interface,
 
-
---------------
-
+---
 
 ## Migrations
 
@@ -1850,6 +1811,7 @@ To bring your database changes in line with other development efforts,keep them 
 Database schema changes can differ from application changes.When you introduce new columns in existing tables in database you can't just redeploy new schema.Existing data in production means State.Drop Create approach is definitely not valid instead you take approach that respects existing data and incrementally add schema changes called `Daabase migration approach`.
 This approach e.g when adding new column instead of drop-table scripts you'd have alter table add column scripts that will make sure you keep integrity of existing data but also tracks what migrations you already run.
 Database migrations is a way to manage changes to your database schema over time.
+
 1. Helps in tracking changes.
 2. Database deployments
 3. Recovery when using rollbacks.
@@ -1885,6 +1847,7 @@ spring.flyway.baseline-version=0
 ```
 
 Common migration naming:
+
 - `V1__init.sql`
 - `V2__add_post_index.sql`
 - `V3__add_version_column.sql`
@@ -1918,6 +1881,5 @@ create table payment_provider (
 );
 
 ```
-
 
 **Liquibase**:-

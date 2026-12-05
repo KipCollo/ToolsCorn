@@ -1300,7 +1300,7 @@ public class ProjectConfig {
 
 ---
 
-## Users
+## User Management
 
 With any robust framework, we use contracts to decouple the implementations of the framework from the application built on it. With Java, we use interfaces to define the contracts.
 
@@ -1309,21 +1309,18 @@ With any robust framework, we use contracts to decouple the implementations of t
 3. GrantedAuthority - allows us to define actions that the user can execute.
 4. UserDetailsManager - extends the UserDetailsService contract.Beyond the inherited behavior, it also describes actions such as creating a user and modifying or deleting a user’s password.
 
-As part of user management, we use the `UserDetailsService` and `UserDetailsManager` interfaces. The `UserDetailsService` is only responsible for retrieving the user by username. This action is the only one needed by the framework to complete authentication.The `UserDetailsManager` adds behavior that refers to adding, modifying, or deleting the user, which is a required functionality in most applications.
-
-The separation between the two contracts is an excellent example of the interface segregation principle. Separating the interfaces allows for better flexibility because the framework doesn’t force you to implement behavior if your app doesn’t need it. If the app only needs to authenticate the users, then implementing the UserDetailsService contract is enough to cover the desired functionality. To manage the users, UserDetailsService and the UserDetailsManager components need a way to represent them.
+The `UserDetailsService` is only responsible for retrieving the user by username. This action is the only one needed by the framework to complete authentication.The `UserDetailsManager` adds behavior that refers to adding, modifying, or deleting the user, which is a required functionality in most applications.Separating the interfaces allows for better flexibility because the framework doesn’t force you to implement behavior if your app doesn’t need it. If the app only needs to authenticate the users, then implementing the UserDetailsService contract is enough to cover the desired functionality. To manage the users, UserDetailsService and the UserDetailsManager components need a way to represent them.
 
 Spring Security offers the `UserDetails` contract, which you must implement to describe a user in the way the framework understands.In Spring Security, a user has a set of privileges , which are the actions the user is allowed to do.Spring Security represents the actions that a user can do with the `GrantedAuthority` interface. We often call these authorities, and a user has one or more of them.
 
-_Dependencies between the components involved in user management_. The UserDetailsService retrieves a user’s details by searching for the user by name. The user is characterized by the UserDetails contract. Each user possesses one or more authorities, which are depicted by the GrantedAuthority interface. For incorporating operations such as create, delete, or modify password for a user, the UserDetailsManager contract, which expands on the UserDetailsService, is used to include these functionalities.
+_Dependencies between the components involved in user management_. The `UserDetailsService` retrieves a user’s details by searching for the user by name. The user is characterized by the `UserDetails` contract. Each user possesses one or more authorities, which are depicted by the `GrantedAuthority` interface. For incorporating operations such as create, delete, or modify password for a user, the `UserDetailsManager` contract, which expands on the UserDetailsService, is used to include these functionalities.
 
-**Descibing a User**:- To represent users and make the framework aware of them is an essential step in building an authentication flow. Based on the user, the application makes a decision—whether a call to a certain functionality is allowed.Provides core user information.
-
+**User**:- To represent users and make the framework aware of them is an essential step in building an authentication flow. Based on the user, the application makes a decision—whether a call to a certain functionality is allowed.Provides core user information.
 Implementations are not used directly by Spring Security for security purposes. They simply store user information which is later encapsulated into Authentication objects. This allows non-security related user information (such as email addresses, telephone numbers etc) to be stored in a convenient location.
 Concrete implementations must take particular care to ensure the non-null contract detailed for each method is enforced.
 
-- `UserDetails interface`:- To work with users, you first need to understand how to define the prototype of the user in your application.For Spring Security, a user definition should fulfill the UserDetails contract. The UserDetails contract represents the user as understood by Spring Security. The class of your application that describes the user must implement this interface, and in this way, the framework understands it.
-  The methods declared by the UserDetails contract are:-
+`UserDetails interface`:- To work with users, you first need to understand how to define the prototype of the user in your application.For Spring Security, a user definition should fulfill the UserDetails contract. The UserDetails contract represents the user as understood by Spring Security. The class of your application that describes the user must implement this interface, and in this way, the framework understands it.
+The methods declared by the UserDetails contract are:-
 
 ```java
 public interface UserDetails extends Serializable {
@@ -1377,51 +1374,7 @@ GrantedAuthority g2 = new SimpleGrantedAuthority("READ");
 
 _implementation of UserDetail_
 
-- `minimal implementation of UserDetails` - We start with a basic implementation in which each method returns a static value.
-
-```java
-public class DummyUser implements UserDetails {
-
-  @Override
-  public String getUsername(){
-    return "Collins"
-  }
-
-  @Override
-  public String getPassword(){
-    return "12345"
-  }
-
-  @Override
-  public Collections<? extends GrantedAuthority> getAuthorities(){
-    return List.of(() -> "READ")
-  }
-
-  @Override
-  public boolean isAccountNonExpired(){
-    return true;
-  }
-
-  @Override
-  public boolean isAccountNonLocked(){
-    return true;
-  }
-
-
-  @Override
-  public boolean isCredentialsNonExpired(){
-    return true;
-  }
-
-  @Override
-  public boolean isEnabled(){
-    return true;
-  }
-}
-```
-
-- `Using a builder to create instances of the UserDetails type` - Some applications are simple and don’t need a custom implementation of the UserDetails interface.
-  A builder class is provided by Spring Security to create simple user instances. Instead of declaring one more class in your application, you quickly obtain an instance representing your user with the User builder class.
+- `Using a builder to create instances of the UserDetails type` - Some applications are simple and don’t need a custom implementation of the UserDetails interface.A builder class is provided by Spring Security to create simple user instances. Instead of declaring one more class in your application, you quickly obtain an instance representing your user with the User builder class.
 
 The User class from the org.springframework.security.core.userdetails package is a simple way to build instances of the UserDetails type. Using this class, you can create immutable instances of UserDetails. You need to provide at least a username and a password, and the username shouldn’t be an empty string.
 
@@ -1450,7 +1403,6 @@ UserDetails user1 = builder1
                     .build();
 
 User.UserBuilder builder2 = User.withUserDetails(user)
-
 UserDetails u2 = builder2.build();
 ```
 
@@ -1458,38 +1410,11 @@ UserDetails u2 = builder2.build();
 
 - `Combining multiple responsibilities related to the user` - In most cases, you find multiple responsibilities to which a user relates. And if you store users in a database, and then in the application, you would need a class to represent the persistence entity as well. Or if you retrieve users through a web service from another system, then you would probably need a data transfer object to represent the user instances.
 
-```java
-@Entity
-public class User implements UserDetails{
+- **UserCache**:- Provides a cache of UserDetails objects.Implementations should provide appropriate methods to set their cache parameters (e.g. time-to-live) and/or force removal of entities before their normal expiration. These are not part of the UserCache interface contract because they vary depending on the type of caching system used (in-memory, disk, cluster, hybrid etc.).
 
-  @Id
-  private int userId;
-  private String name;
-  private String password;
-  private String authority;
+Caching is generally only required in applications which do not maintain server-side state, such as remote clients or web services. The authentication credentials are then presented on each invocation and the overhead of accessing a database or other persistent storage mechanism to validate would be excessive. In this case, you would configure a cache to store the UserDetails information rather than loading it each time.
 
-  @Override
-  public String getUsername(){
-    return this.name;
-  }
-
-  @Override
-  public String getPassword(){
-    return this.password;
-  }
-
-  @Override
-  public Collections<? extends GrantedAuthority> getAuthorities(){
-    return List.of(() -> authority)
-  }
-
-}
-```
-
-<!-- - UserCache:- Provides a cache of UserDetails objects.Implementations should provide appropriate methods to set their cache parameters (e.g. time-to-live) and/or force removal of entities before their normal expiration. These are not part of the UserCache interface contract because they vary depending on the type of caching system used (in-memory, disk, cluster, hybrid etc.).
-- Caching is generally only required in applications which do not maintain server-side state, such as remote clients or web services. The authentication credentials are then presented on each invocation and the overhead of accessing a database or other persistent storage mechanism to validate would be excessive. In this case, you would configure a cache to store the UserDetails information rather than loading it each time. -->
-
-**Instructing Spring Security on how to manage users** - The framework defines a specific component to which the authentication process delegates user management: the `UserDetailsService` instance,Core interface which loads user-specific data.It is used throughout the framework as a user DAO and is the strategy used by the DaoAuthenticationProvider.
+**Managing users** - The framework defines a specific component to which the authentication process delegates user management: the `UserDetailsService` instance,Core interface which loads user-specific data.It is used throughout the framework as a user DAO and is the strategy used by the DaoAuthenticationProvider.
 The interface requires only one read-only method, which simplifies support for new data-access strategies
 
 The standard interfaces for implementing user data DAOs.Can be the traditional UserDetailsService which uses a unique username to identify the user or, for more complex requirements, the AuthenticationUserDetailsService.
@@ -1499,9 +1424,7 @@ The standard interfaces for implementing user data DAOs.Can be the traditional U
 3. cache- Implementations of UserCache.
 
 - `UserDetailsService`:- Core interface which loads user-specific data.It is used throughout the framework as a user DAO and is the strategy used by the DaoAuthenticationProvider.The interface requires only one read-only method, which simplifies support for new data-access strategies.
-  1. UserDetails loadUserByUsername(String username) throws UsernameNotFoundException- Locates the user based on the username. In the actual implementation, the search may possibly be case sensitive, or case insensitive depending on how the implementation instance is configured. In this case, the UserDetails object that comes back may have a username that is of a different case than what was actually requested.
-
-- Note that this implementation is not immutable. It implements the CredentialsContainer interface, in order to allow the password to be erased after authentication. This may cause side-effects if you are storing instances in-memory and reusing them. If so, make sure you return a copy from your UserDetailsService each time it is invoked.
+  Note that this implementation is not immutable. It implements the CredentialsContainer interface, in order to allow the password to be erased after authentication. This may cause side-effects if you are storing instances in-memory and reusing them. If so, make sure you return a copy from your UserDetailsService each time it is invoked.
 
 The UserDetailsService interface contains only one method, as follows:
 
@@ -1524,51 +1447,7 @@ The authentication implementation calls the loadUserByUsername(String username) 
   1. UsernameNotFoundException(String msg) - Constructs a UsernameNotFoundException with the specified message.
   2. UsernameNotFoundException(String msg, Throwable cause)- Constructs a UsernameNotFoundException with the specified message and root cause
 
-_Implementing the UserDetailsService contract_:- Your application manages details about credentials and other user aspects. It could be that these are stored in a database or handled by another system that you access through a web service or by other means. Regardless of how this happens in your system, the only thing Spring Security needs from you is an implementation to retrieve the user by username.
-
-```java
-public class InMemoryUserDetailsService implements UserDetailsService {
-
-  public final List<UserDetails> users;
-
-  public InMemoryUserDetailsService(List<UserDetails> users){
-    this.users = users;
-  }
-
-  @Overrides
-  UserDetails loadUserByUsername(String username) throws UsernameNotFoundException{
-      return users
-              .stream()
-              .filter(u -> u.getUsername().equals(username))
-              .findFirst()
-              .orElseThrow(() -> new UsernameNotFoundException("User not found");)
-    }
-}
-```
-
-The loadUserByUsername(String username) method searches the list of users for the given username and returns the desired UserDetails instance. If there is no instance with that username, it throws a UsernameNotFoundException. We can now use this implementation as our UserDetailsService.
-
-```java
-@Configuration
-public class Config {
-
-  @Bean
-  public UserDetailsService userDetailsService (){
-    UserDetails user = new User("Collins","123","read");
-    List<UserDetails> users = List.of(user);
-    return new InMemoryUserDetailsService(users)
-  }
-
-  @Bean
-  public PasswordEncoder passwordEncoder(){
-    return NoOpPasswordEncoder.getInstance();
-  }
-}
-```
-
-_Implementing the UserDetailsManager contract_ - This interface extends and adds more methods to the UserDetailsService contract. Spring Security needs the UserDetailsService contract to do the authentication. But generally, in applications, there is also a need for managing users. Most of the time, an app should be able to add new users or delete existing ones.In this case, we implement a more particular interface defined by Spring Security, UserDetailsManager. It extends UserDetailsService and adds more operations that we need to implement.
-
-`UserDetailsManager`:- An extension of the UserDetailsService which provides the ability to create new users and update existing ones.
+- `UserDetailsManager` - This interface extends and adds more methods to the UserDetailsService contract. Spring Security needs the UserDetailsService contract to do the authentication. But generally, in applications, there is also a need for managing users. Most of the time, an app should be able to add new users or delete existing ones.In this case, we implement a more particular interface defined by Spring Security, UserDetailsManager. It extends UserDetailsService and adds more operations that we need to implement.
 
 ```java
 public interface UserDetailsManager extends UserDetailsService {
@@ -2107,13 +1986,7 @@ By understanding and configuring the Spring Security filter chain correctly, you
 
 Authorization is the process during which the system decides whether an identified client has permission to access the requested resource.Authorization is the process during which the application decides whether an authenticated entity is allowed to access a resource.
 Authorization always happens after authentication.
-
 Supports role-based access control(RBAC) and permission-based access control.Provides fine-grained control over URLs,methods and resources.
-
-Once an application determines your identity, the crucial phase of deciding your permissions ensues: authorization. Implementing it correctly is pivotal,
-as missteps can compromise user privacy and data integrity.
-
-**Configuring endpoint-level authorization: Restricting**:- Authorization is the process during which the system decides whether an identified client has permission to access the requested resource.Authorization always happens after authentication.
 
 In Spring Security, once the application ends the authentication flow, it delegates the request to an authorization filter. The filter allows or rejects the request based on the configured authorization rules.
 
@@ -2122,9 +1995,71 @@ In Spring Security, once the application ends the authentication flow, it delega
 3. The authorization filter decides whether to allow the request.
 4. If authorized, the request is forwarded to the controller.
 
-Upon the client’s request initiation, the authentication filter verifies the user’s identity.Following successful verification, the authentication filter places the user’s details into the security context and passes the request on to the authorization filter. This filter then assesses whether the request should be allowed. It makes this determination using the user information provided in the security context
+Upon the client’s request initiation, the authentication filter verifies the user’s identity.Following successful verification, the authentication filter places the user’s details into the security context and passes the request on to the authorization filter. This filter then assesses whether the request should be allowed. It makes this determination using the user information provided in the security context.
 
-`Restricting access based on authorities and roles`:- Based on the privileges users have, they can only execute a specific action. The application provides privileges as authorities and roles.
+`AuthorizationFilter Is Last By Default` - The AuthorizationFilter is last in the Spring Security filter chain by default. This means that Spring Security’s authentication filters, exploit protections, and other filter integrations do not require authorization. If you add filters of your own before the AuthorizationFilter, they will also not require authorization; otherwise, they will.
+
+A place where this typically becomes important is when you are adding Spring MVC endpoints. Because they are executed by the DispatcherServlet and this comes after the AuthorizationFilter, your endpoints need to be included in authorizeHttpRequests to be permitted.
+
+```
+Client -----> AuthorizationFilter  ------> AuthorizationManager
+                                                      |
+                                                 Authorized
+                                          ┌───────────┴───────────┐
+                                          ▼                       ▼
+                                    AccessDeniedExc(403)        Controller
+```
+
+_Invocation Handling_ - Spring Security provides interceptors that control access to secure objects, such as method invocations or web requests. A pre-invocation decision on whether the invocation is allowed to proceed is made by AuthorizationManager instances. Also post-invocation decisions on whether a given value may be returned is made by AuthorizationManager instances.
+
+`The AuthorizationManager` - AuthorizationManager supersedes both AccessDecisionManager and AccessDecisionVoter.Applications that customize an AccessDecisionManager or AccessDecisionVoter are encouraged to change to using AuthorizationManager.
+AuthorizationManagers are called by Spring Security’s request-based, method-based, and message-based authorization components and are responsible for making final access control decisions. The AuthorizationManager interface contains two methods:
+
+```java
+AuthorizationResult authorize(Supplier<Authentication> authentication, Object secureObject);
+
+default void verify(Supplier<Authentication> authentication, Object secureObject)
+        throws AccessDeniedException {
+    // ...
+}
+```
+
+The AuthorizationManager's authorize method is passed all the relevant information it needs in order to make an authorization decision. In particular, passing the secure Object enables those arguments contained in the actual secure object invocation to be inspected. For example, let’s assume the secure object was a MethodInvocation. It would be easy to query the MethodInvocation for any Customer argument, and then implement some sort of security logic in the AuthorizationManager to ensure the principal is permitted to operate on that customer. Implementations are expected to return a positive AuthorizationDecision if access is granted, negative AuthorizationDecision if access is denied, and a null AuthorizationDecision when abstaining from making a decision.
+verify calls authorize and subsequently throws an AccessDeniedException in the case of a negative AuthorizationDecision.
+
+`Delegate-based AuthorizationManager Implementations` - Whilst users can implement their own AuthorizationManager to control all aspects of authorization, Spring Security ships with a delegating AuthorizationManager that can collaborate with individual AuthorizationManagers.
+RequestMatcherDelegatingAuthorizationManager will match the request with the most appropriate delegate AuthorizationManager. For method security, you can use AuthorizationManagerBeforeMethodInterceptor and AuthorizationManagerAfterMethodInterceptor.
+
+Authorization Manager Implementations -
+
+1. AuthorityAuthorizationManager - The most common AuthorizationManager provided with Spring Security is AuthorityAuthorizationManager. It is configured with a given set of authorities to look for on the current Authentication. It will return positive AuthorizationDecision should the Authentication contain any of the configured authorities. It will return a negative AuthorizationDecision otherwise.
+2. AuthenticatedAuthorizationManager - Another manager is the AuthenticatedAuthorizationManager. It can be used to differentiate between anonymous, fully-authenticated and remember-me authenticated users. Many sites allow certain limited access under remember-me authentication, but require a user to confirm their identity by logging in for full access.
+
+_Authorities_ - All Authentication implementations store a list of GrantedAuthority objects. These represent the authorities that have been granted to the principal. The GrantedAuthority objects are inserted into the Authentication object by the AuthenticationManager and are later read by AuthorizationManager instances when making authorization decisions.
+
+The GrantedAuthority interface has only one method:
+
+```java
+String getAuthority();
+```
+
+This method is used by an AuthorizationManager instance to obtain a precise String representation of the GrantedAuthority. By returning a representation as a String, a GrantedAuthority can be easily "read" by most AuthorizationManager implementations. If a GrantedAuthority cannot be precisely represented as a String, the GrantedAuthority is considered "complex" and getAuthority() must return null.
+
+An example of a complex GrantedAuthority would be an implementation that stores a list of operations and authority thresholds that apply to different customer account numbers. Representing this complex GrantedAuthority as a String would be quite difficult. As a result, the getAuthority() method should return null. This indicates to any AuthorizationManager that it needs to support the specific GrantedAuthority implementation to understand its contents.
+
+Spring Security includes one concrete GrantedAuthority implementation: SimpleGrantedAuthority. This implementation lets any user-specified String be converted into a GrantedAuthority. All AuthenticationProvider instances included with the security architecture use SimpleGrantedAuthority to populate the Authentication object.
+
+By default, role-based authorization rules include `ROLE_` as a prefix. This means that if there is an authorization rule that requires a security context to have a role of "USER", Spring Security will by default look for a GrantedAuthority#getAuthority that returns "ROLE_USER".
+You can customize this with GrantedAuthorityDefaults. GrantedAuthorityDefaults exists to allow customizing the prefix to use for role-based authorization rules.
+
+```java
+@Bean
+static GrantedAuthorityDefaults grantedAuthorityDefaults() {
+	return new GrantedAuthorityDefaults("MYPREFIX_");
+}
+```
+
+Based on the privileges users have, they can only execute a specific action. The application provides privileges as authorities and roles.
 
 A user possesses one or more authorities (permissible actions). Throughout the authentication phase, the UserDetailsService retrieves comprehensive details about the user,encompassing their authorities. Following a successful authentication, the application employs these authorities, as depicted by the GrantedAuthority interface, to carry out authorization.
 
@@ -2369,10 +2304,7 @@ This matcher uses the standard ANT syntax for referring to paths. The syntax is 
 1. requestMatchers(HttpMethod method, String... patterns)—Lets you specify both the HTTP method to which the restrictions apply and the paths.This method is useful if you want to apply different restrictions for different HTTP methods for the same path.
 2. requestMatchers(String... patterns)—Simpler and easier to use if you only need to apply authorization restrictions based on paths. The restrictions can automatically apply to any HTTP method used with the path.
 
-## Authorization at method level
-
-Method security allows you to be more granular and apply authorization rules at any specifically chosen level of your application.
-
+**Authorization at method level** - Method security allows you to be more granular and apply authorization rules at any specifically chosen level of your application.
 Applying authorization rules at the method level allows you to be more specific with the action to which the rules apply. For example, you can apply the authorization rules that apply specifically to invoice generation at the invoice generator.
 
 For non-web applications, method security allows us to implement authorization rules even if we don’t have endpoints. In web applications, this approach gives us the flexibility to apply authorization rules to different app layers, not just at the endpoint level.
