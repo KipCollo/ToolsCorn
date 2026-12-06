@@ -9,3 +9,9 @@ Next time the user revisits the website, it loads the already saved or cached co
 
 - [Server-side caching ](https://www.starwindsoftware.com/resource-library/server-side-caching/)
 - [Server-side caching and Client-side caching](https://www.codingninjas.com/codestudio/library/server-side-caching-and-client-side-caching)
+
+**Reasons for caching** -
+
+1. Reduce latency - Faster access to data compared to fetching a database or external service.
+2. Decrease load - Reduces the number of calls to the backend systems or databse.
+3. Improve scalability - Helps application handle higher traffic loads effeciently.
