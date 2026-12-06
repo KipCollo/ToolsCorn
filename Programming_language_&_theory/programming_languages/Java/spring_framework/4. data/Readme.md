@@ -8,7 +8,6 @@ The Data Access/Integration layer consists of the JDBC, ORM, OXM, JMS and Transa
 3. `The OXM module` provides an abstraction layer that supports Object/XML mapping implementations for JAXB, Castor, XMLBeans, JiBX and XStream.
 4. `The Transaction module` supports programmatic and declarative transaction management for classes that implement special interfaces and for all your POJOs (plain old Java objects).
 
-
 **Spring Data**:- Spring Data is a high-level abstraction layer over JPA (or other persistence technologies) that simplifies database access in Spring applications.
 
 Key Features:
@@ -23,7 +22,6 @@ Key Components:
 - Custom Queries: Supports JPQL, native SQL, and @Query annotations.
 
 Use Case: Spring Data eliminates boilerplate code in Spring applications, making it easier to implement complex persistence logic.
-
 
 **Spring Data**:- Spring Data eliminates boilerplate code in Spring applications, making it easier to implement complex persistence logic.
 Spring Data’s mission is to provide a familiar and consistent, Spring-based programming model for data access while still retaining the special traits of the underlying data store.
@@ -92,7 +90,6 @@ spring-orm: Provides integration for ORM frameworks like Hibernate with Spring's
 dbcp2: Provides a connection pool for efficient handling of database connections.
 
 These dependencies work together to provide an end-to-end solution for managing database operations in a Spring application, from connecting to the database to handling transactions and simplifying data access using JPA.
-
 
 ## Spring Data Annotations
 
@@ -252,7 +249,6 @@ write is slightly different. You query for different objects and update the data
 Spring separates the fixed and variable parts of the data-access process into two distinct classes: templates and callbacks. Templates manage the fixed part of the process,
 whereas your custom data-access code is handled in callbacks.
 
-
 Spring’s data-access template classes take responsibility for common data-access duties. For application-specific tasks, it calls back into a custom callback object.
 Spring’s template classes handle the fixed parts of data access—controlling transactions, managing resources, and handling exceptions. Meanwhile, the specifics of data access as they pertain to your application—creating statements, binding parameters, and marshaling result sets—are handled in the callback implementation.
 
@@ -267,10 +263,10 @@ Spring comes with several data-access templates, each suitable for a different p
 7. orm.jdo.JdoTemplate - Java Data Object implementations
 8. orm.jpa.JpaTemplate - Java Persistence API entity managers.
 
-
 ## Configuring a data source
 
 Regardless of which form of Spring-supported data access you use, you’ll likely need to configure a reference to a data source. Spring offers several options for configuring data-source beans in your Spring application, including these:
+
 1. Data sources that are defined by a JDBC driver.
 2. Data sources that are looked up by JNDI.
 3. Data sources that pool connections.
@@ -278,9 +274,9 @@ Regardless of which form of Spring-supported data access you use, you’ll likel
 Recommended - Draws its connections from a connection pool(retrieve the pooled data source from an application server via JNDI.)
 
 - `Using JDBC driver-based data sources`:- The simplest data source you can configure in Spring is one that’s defined through a JDBC driver. Spring offers three such data-source classes to choose from (all in the org.springframework.jdbc.datasource package):
-    1. DriverManagerDataSource—Returns a new connection every time a connection is requested. Unlike DBCP’s BasicDataSource, the connections provided by DriverManagerDataSource aren’t pooled.
-    2. SimpleDriverDataSource—Works much the same as DriverManagerDataSource except that it works with the JDBC driver directly to overcome class loading issues that may arise in certain environments, such as in an OSGi container.
-    3. SingleConnectionDataSource—Returns the same connection every time a connection is requested. Although SingleConnectionDataSource isn’t exactly a pooled data source, you can think of it as a data source with a pool of exactly one connection.
+  1. DriverManagerDataSource—Returns a new connection every time a connection is requested. Unlike DBCP’s BasicDataSource, the connections provided by DriverManagerDataSource aren’t pooled.
+  2. SimpleDriverDataSource—Works much the same as DriverManagerDataSource except that it works with the JDBC driver directly to overcome class loading issues that may arise in certain environments, such as in an OSGi container.
+  3. SingleConnectionDataSource—Returns the same connection every time a connection is requested. Although SingleConnectionDataSource isn’t exactly a pooled data source, you can think of it as a data source with a pool of exactly one connection.
 
 Example on how you’d configure a DriverManagerDataSource bean:
 
@@ -312,9 +308,9 @@ In XML, the DriverManagerDataSource can be configured as follows:
 The only significant difference with these data-source beans as compared to the pooling data-source beans is that because they don’t provide a connection pool, there are no pool configuration properties to set.Although these data sources are great for small applications and running in development, you should seriously consider the implications of using them in a production application. Because SingleConnectionDataSource has one and only one database connection to work with, it doesn’t work well in multithreaded applications and is best limited to use in testing. At the same time, even though DriverManagerDataSource and SimpleDriverDataSource are both capable of supporting multiple threads, they incur a performance cost for creating a new connection each time a connection is requested. Because of these limitations, I strongly recommend using pooled data sources.
 
 - `Using a pooled data source`:- If you’re unable to retrieve a data source from JNDI, the next best thing is to configure a pooled data source directly in Spring. Although Spring doesn’t provide a pooled data source, plenty of suitable ones are available, including the following open source options:
-    1. Apache Commons DBCP (http://jakarta.apache.org/commons/dbcp)
-    2. c3p0 (http://sourceforge.net/projects/c3p0/)
-    3. BoneCP (http://jolbox.com/)
+  1. Apache Commons DBCP (http://jakarta.apache.org/commons/dbcp)
+  2. c3p0 (http://sourceforge.net/projects/c3p0/)
+  3. BoneCP (http://jolbox.com/)
 
 Most of these connection pools can be configured as a data source in Spring in a way that resembles Spring’s own DriverManagerDataSource or SingleConnectionDataSource. For example, here’s how you might configure DBCP’s BasicDataSource:
 
@@ -346,7 +342,6 @@ public BasicDataSource dataSource() {
 }
 ```
 
-
 - `Using JNDI data sources`:- Spring applications are often deployed to run in a Java EE application server such as WebSphere or JBoss, or even a web container like Tomcat. These servers allow you to configure data sources to be retrieved via JNDI. The benefit of configuring data sources in this way is that they can be managed completely external to the application, allowing the application to ask for a data source when it’s ready to access the database.Moreover, data sources managed in an application server are often pooled for greater performance and can be hot-swapped by system administrators.
 
 With Spring, you can configure a reference to a data source that’s kept in JNDI and wire it into the classes that need it as if it were just another Spring bean. The <jee:jndi-lookup> element from Spring’s jee namespace makes it possible to retrieve any object, including data sources, from JNDI and make it available as a Spring bean. For example, if your application’s data source were configured in JNDI, you might use <jee:jndi-lookup> like this to wire it into Spring:
@@ -372,12 +367,12 @@ public JndiObjectFactoryBean dataSource() {
 
 - `Using an embedded data source`: An embedded database runs as part of your application instead of as a separate database server that your application connects to. Although it’s not very useful in production settings, an embedded database is a perfect choice for development and testing purposes. That’s because it allows you to populate your database with test data that’s reset every time you restart your application or run your tests.Spring’s jdbc namespace makes configuring an embedded database simple.
 
-
----------------
+---
 
 ## Transaction Management(Transaction Module)
 
 The Spring Framework provides a consistent abstraction for transaction management that delivers the following benefits:
+
 1. A consistent programming model across different transaction APIs, such as Java Transaction API (JTA), JDBC, Hibernate, and the Java Persistence API (JPA).
 2. Support for declarative transaction management.
 3. A simpler API for programmatic transaction management than complex transaction APIs, such as JTA.
@@ -409,6 +404,7 @@ Types of Transaction Management in Spring
 Using @Transactional in Spring Data JPA
 
 The @Transactional annotation is the primary mechanism for handling transactions declaratively in Spring. You can apply it at the method level or the class level.
+
 1. @Transactional on Methods
 
 Applying @Transactional to a method means that all database operations inside the method will be executed within a single transaction. If an exception occurs, the transaction will be rolled back.
@@ -432,6 +428,7 @@ public class UserService {
         user.setEmail(newEmail);
         userRepository.save(user);
     }
+
 }
 
     @Transactional: Ensures that the updateUserInfo method will run within a single transaction. If an exception occurs, all changes will be rolled back.
@@ -463,6 +460,7 @@ public class UserService {
     public void deleteUser(Long userId) {
         userRepository.deleteById(userId);
     }
+
 }
 
     @Transactional at the class level: This means that all methods in this class are transactional by default. You can override this behavior on a per-method basis if needed.
@@ -483,7 +481,7 @@ The @Transactional annotation has several important attributes that allow you to
 
 @Transactional(propagation = Propagation.REQUIRES_NEW)
 public void someMethod() {
-    // Will start a new transaction regardless of whether one exists.
+// Will start a new transaction regardless of whether one exists.
 }
 
 isolation:
@@ -499,7 +497,7 @@ Example:
 
 @Transactional(isolation = Isolation.SERIALIZABLE)
 public void someMethod() {
-    // Ensures the transaction is executed with the strictest isolation level.
+// Ensures the transaction is executed with the strictest isolation level.
 }
 
 timeout:
@@ -508,9 +506,9 @@ timeout:
 
 Example:
 
-@Transactional(timeout = 5)  // 5 seconds
+@Transactional(timeout = 5) // 5 seconds
 public void someMethod() {
-    // Will be rolled back automatically if execution exceeds 5 seconds.
+// Will be rolled back automatically if execution exceeds 5 seconds.
 }
 
 readOnly:
@@ -522,7 +520,7 @@ Example:
 
 @Transactional(readOnly = true)
 public List<User> getAllUsers() {
-    return userRepository.findAll();
+return userRepository.findAll();
 }
 
 rollbackFor:
@@ -544,7 +542,7 @@ Example: Rollback on SQLException (a checked exception)
 
 @Transactional(rollbackFor = SQLException.class)
 public void someMethod() throws SQLException {
-    // Will rollback if SQLException occurs
+// Will rollback if SQLException occurs
 }
 
 Transaction Management with Multiple Data Sources
@@ -571,6 +569,7 @@ public class OrderService {
         // Step 3: Update stock
         updateStock(order);
     }
+
 }
 
 @Service
@@ -581,6 +580,7 @@ public class PaymentService {
         // Start a new transaction, even if one exists in the calling method
         paymentRepository.save(payment);
     }
+
 }
 
     Propagation.REQUIRES_NEW: Ensures that the processPayment method runs in a new transaction, independent of the placeOrder method's transaction. Even if the outer method fails, the inner method's transaction (payment processing) will be committed or rolled back independently.
@@ -591,7 +591,6 @@ Transactions are critical for ensuring that database operations are executed rel
 
 By combining transaction management with repository methods, you can control the boundaries of your data operations while keeping your code clean and easy to maintain.
 
-
 Spring framework provides support for two types of Transaction
 Management:
 Programmatic: In this method, we have to manage Transaction by
@@ -601,7 +600,6 @@ Declarative: In this approach, we can separate Transaction
 Management from the Application Business code. We can use
 annotations or XML based configuration to manage the transactions
 in declarative approach.
-
 
 Main benefits provided by Spring Transaction Management are:
 Consistent: By using Spring Transaction management, we can use
@@ -614,7 +612,6 @@ declarative transaction management.
 Integration: Spring Transaction management is easier to integrate
 with other data access abstractions of Spring.
 
-
 In Spring, Declarative Transaction Management is the preferred
 choice. This method is very less invasive and it has very less
 impact in Application Business Logic.
@@ -622,18 +619,15 @@ Although Declarative method gives less flexibility than
 Programmatic method, it is simpler to use and easier to maintain in
 long run.
 
-
 ### Data Access with R2DBC
 
 R2DBC ("Reactive Relational Database Connectivity") is a community-driven specification effort to standardize access to SQL databases using reactive patterns.
-
 
 ## Using Object-XML Mappers
 
 Object-XML Mapping (O-X mapping for short) is the act of converting an XML document to and from an object. This conversion process is also known as XML Marshalling, or XML Serialization.
 
-
--------------
+---
 
 ## Spring Data
 
@@ -652,26 +646,25 @@ Spring Data repositories simplify database interactions by providing pre-impleme
 The Spring Data JPA interfaces are layered — offering useful tools for interacting with the database. Our primary @Entity types will have a repository interface declared that inherit from JpaRepository and any custom interfaces we optionally define.
 
 - Hierarchy of Repositories in Spring Data - Spring Data repositories are organized into a hierarchy:-
-    1. Repository<T, ID> - marker interface capturing the @Entity class and primary key type. Everything extends from this type.
-    2. CrudRepository<T,ID> - depicts many of the CRUD capabilities.
-    3. PagingAndSortingRepository<T,ID> - Spring Data provides some nice end-to-end support for sorting and paging. This interface adds some sorting and paging to the findAll() query method provided in CrudRepository.
-    4. ListPagingAndSortingRepository<T,ID> - overrides the PagingAndSorting-based Iterable<T> return type to be a List<T>
-    5. ListCrudRepository - overrides all CRUD-based Iterable<T> return types with List<T>
-    6. QueryByExampleExecutor<T> - provides query-by-example methods that use prototype @Entity instances and configured matchers to locate matching results
-    7. JpaRepository<T, ID> - brings together PagingAndSortingRepository,the and CrudRepository, QueryByExampleExecutor interfaces and adds several methods of its own. Unique to JPA,there are methods related to flush and working with JPA references.
-    8. SongsRepositoryCustom/SongsRepositoryCustomImpl - we can write our own extensions for complex or compound — while taking advantage of an EntityManager and existing repository methods
-
+  1. Repository<T, ID> - marker interface capturing the @Entity class and primary key type. Everything extends from this type.
+  2. CrudRepository<T,ID> - depicts many of the CRUD capabilities.
+  3. PagingAndSortingRepository<T,ID> - Spring Data provides some nice end-to-end support for sorting and paging. This interface adds some sorting and paging to the findAll() query method provided in CrudRepository.
+  4. ListPagingAndSortingRepository<T,ID> - overrides the PagingAndSorting-based Iterable<T> return type to be a List<T>
+  5. ListCrudRepository - overrides all CRUD-based Iterable<T> return types with List<T>
+  6. QueryByExampleExecutor<T> - provides query-by-example methods that use prototype @Entity instances and configured matchers to locate matching results
+  7. JpaRepository<T, ID> - brings together PagingAndSortingRepository,the and CrudRepository, QueryByExampleExecutor interfaces and adds several methods of its own. Unique to JPA,there are methods related to flush and working with JPA references.
+  8. SongsRepositoryCustom/SongsRepositoryCustomImpl - we can write our own extensions for complex or compound — while taking advantage of an EntityManager and existing repository methods
 
 - `Repository<T, ID>`:- The base interface for Spring Data repositories.It's a marker interface (empty interface) and is not meant to be used directly.Central repository marker interface. Captures the domain type to manage as well as the domain type's id type. General purpose is to hold type information as well as being able to discover interfaces that extend this one during classpath scanning for easy Spring bean creation.
-Domain repositories extending this interface can selectively expose CRUD methods by simply declaring methods of the same signature as those declared in CrudRepository.
+  Domain repositories extending this interface can selectively expose CRUD methods by simply declaring methods of the same signature as those declared in CrudRepository.
 
 ```java
 public interface Repository<T, ID> {}
 ```
 
 - `PagingAndSortingRepository<T, ID>`:- Extends CrudRepository.Adds methods for pagination and sorting.Repository fragment to provide methods to retrieve entities using the pagination and sorting abstraction. In many cases this will be combined with CrudRepository or similar or with manually added methods to provide CRUD functionality.
-    1. Pagination: Use Pageable to define page size, page number, and sorting.
-    2. Sorting: Use Sort to define sorting criteria. Determines the order which matching results are returned.
+  1. Pagination: Use Pageable to define page size, page number, and sorting.
+  2. Sorting: Use Sort to define sorting criteria. Determines the order which matching results are returned.
 
 ```java
 public interface PagingAndSortingRepository<T, ID> extends Repository<T, ID> {
@@ -720,20 +713,20 @@ Page<Song> songPage = songsRepository.findAll(pageable);
 
 Page Result:- The page result is represented by a container object of type Page<T>, which extends Slice<T>.
 The PagingAndSortingRepository<T,ID> interface always returns a Page<T>, which will provide:
+
 1. the sequential number of the page/slice
 2. the requested size of the page/slice
 3. the number of elements found
 4. the total number of elements available in the database
 
 - When to Use Which Interface:-
-    1. CrudRepository: Use when you only need basic CRUD operations.
-    2. PagingAndSortingRepository: Use when you need pagination and sorting.
-    3. JpaRepository: Use when you need JPA-specific features like batch operations and saveAndFlush().
+  1. CrudRepository: Use when you only need basic CRUD operations.
+  2. PagingAndSortingRepository: Use when you need pagination and sorting.
+  3. JpaRepository: Use when you need JPA-specific features like batch operations and saveAndFlush().
 
 In most cases, developers use JpaRepository because it includes all the features of the other two.
 
-
-- *Derived Query Methods*:- Spring Data JPA can automatically generate query methods based on the naming conventions of methods in the repository interface.This provides a more self-documenting version of similar queries we could have formed with query-by-example.
+- _Derived Query Methods_:- Spring Data JPA can automatically generate query methods based on the naming conventions of methods in the repository interface.This provides a more self-documenting version of similar queries we could have formed with query-by-example.
 
 For example:
 
@@ -754,6 +747,7 @@ Spring Data JPA parses the method names and translates them into appropriate JPQ
 The resulting SQL is the same as if we implemented it using query-by-example or JPA query language.
 
 Query Keywords - Spring Data has several keywords, followed by By, that it looks for starting the interface method name. Those with multiple terms can be used interchangeably.
+
 1. Query - find,read,get,query,search,stream.
 2. Count - count.
 3. Exists - exists.
@@ -781,7 +775,6 @@ select ...
 from reposongs_song s1_0
 where s1_0.title is null and s1_0.released>?
 ```
-
 
 - Custom Queries Using @Query:- If derived query methods are not sufficient, you can use the @Query annotation to write custom JPQL or native SQL queries.
 
@@ -813,7 +806,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findAll(Sort sort);
 }
 ```
-
 
 - Custom Repository Implementations:- You can define custom methods and provide your own implementations by extending your repository interface.
 
@@ -853,32 +845,30 @@ public interface UserRepository extends JpaRepository<User, Long>, CustomUserRep
 Now, UserRepository has both standard JPA methods and custom methods.
 
 - `save`
-    1. The save() method allows us to save an entity to DB.Saving an entity acn be performed with CrudRepository.save(..) method.It persists or merges the given entity by using underlying JPA EntityManager.If the entity has not been persisted,Spring Data JPA saves the entity with a call to the entityManager.persist(..) method.Otherwise,it calls the entityManager.merge(..) method.
-    2. The saveAll() method allows us to save multiple entities to table.Belongs to CrudRepository.It returns a list of Iteraable objects.
+  1. The save() method allows us to save an entity to DB.Saving an entity acn be performed with CrudRepository.save(..) method.It persists or merges the given entity by using underlying JPA EntityManager.If the entity has not been persisted,Spring Data JPA saves the entity with a call to the entityManager.persist(..) method.Otherwise,it calls the entityManager.merge(..) method.
+  2. The saveAll() method allows us to save multiple entities to table.Belongs to CrudRepository.It returns a list of Iteraable objects.
 - `Retrieve Data`:
-    1. The findById() method allows us to get or retrieve an entity based on a given id(Primary Key) from the Database,It belongs to CrudRepository interface.It returns Optional of type Entity
-    2. The findAll() method allows us to get or retrieve all the entities from database table.Belongs to CrudRepository.It returns list of Iterable objects.
+  1. The findById() method allows us to get or retrieve an entity based on a given id(Primary Key) from the Database,It belongs to CrudRepository interface.It returns Optional of type Entity
+  2. The findAll() method allows us to get or retrieve all the entities from database table.Belongs to CrudRepository.It returns list of Iterable objects.
 - `Delete`
-    1. The deleteById() method allows us to delete an entity by id from the database table.Belongs to CrudRepository.It returns void.
-    2. The delete() method allows us to delete an entity from the database table.Belongs to CrudRepository.Returns void.
-    3. The deleteAll() allows us to delete all the entities from database table.Belongs to CrudRepository.It returns void.
+  1. The deleteById() method allows us to delete an entity by id from the database table.Belongs to CrudRepository.It returns void.
+  2. The delete() method allows us to delete an entity from the database table.Belongs to CrudRepository.Returns void.
+  3. The deleteAll() allows us to delete all the entities from database table.Belongs to CrudRepository.It returns void.
 - `count` - The count() method allows us to count the number of records that exists in database table.Belongs to CrudRepository.It returns long(numbers of records)
 - `Exist` - The existsById() method allows us to check if the entity exixts with a given id in database table.Belongs to CrudRepository.It returns a Boolean(true or false).
-
-
 
 ## NoSQL
 
 ### MongoDB
 
 MongoDB is one of the most popular open source document databases available.Spring Data MongoDB brings MongoDB to Spring applications in three ways:
+
 1. Annotations for object-to-document mapping
 2. Template-based database access with MongoTemplate
 3. Automatic runtime repository generation
 
 Spring Data MongoDB offers automatic repository generation for MongoDB-based data access.
 Spring Data MongoDB also offers annotations to map Java objects to documents.(Spring Data JPA doesn’t need to offer such annotations for JPA because the JPA specification itself defines object-to-relational mapping annotations.) Moreover, Spring Data MongoDB provides for template-based MongoDB data access for several common document manipulation tasks.
-
 
 `Enabling MongoDB`:- In order to effectively work with Spring Data MongoDB, you’re going to need a few essential beans in your Spring configuration. First, you’ll need to configure a MongoClient bean to be able to access the MongoDB database. You’ll also need a MongoTemplate bean to be able to perform template-based data access against the database.
 Optionally, but desirably, you’ll want to enable Spring Data MongoDB’s automatic repository generation.
@@ -904,7 +894,7 @@ public class MongoConfig {
    public MongoOperations mongoTemplate(Mongo mongo) {//MongoTemplate bean
       return new MongoTemplate(mongo, "OrdersDB");
    }
-}  
+}
 ```
 
 Rather than declare those beans directly, the configuration class could extend AbstractMongoConfiguration and override its getDatabaseName() and mongo() methods.
@@ -957,7 +947,6 @@ public Mongo mongo() throws Exception {
 
 Spring Data MongoDB can also be configured in XML.
 
-
 `Spring Data Mongo Annotations`:- MongoDB doesn’t come with its own object-to-document mapping annotations. Spring Data MongoDB seized the opportunity to fill that gap with a handful of annotations that you can use to map your Java types to MongoDB documents.
 
 - @Document - This annotation marks a class domain object that we want to persist to database.
@@ -1008,7 +997,6 @@ Spring will look for repositories in the sub packages of the configurations clas
 class MongoConfig{}
 ```
 
-
 `Accessing MongoDB with MongoTemplate`: You’ve already configured a MongoTemplate bean, either explicitly or by extending AbstractMongoConfiguration in your configuration class. All you need to do is inject it wherever it will be used:
 
 ```java
@@ -1048,9 +1036,6 @@ Any interface that extends Repository will have an implementation automatically 
 
 The MongoRepository interface has two parameters. The first is the type of @Document-annotated object that this repository deals with. The second is the type of
 the @Id-annotated property.
-
-
-
 
 ### Redis
 
@@ -1166,7 +1151,7 @@ return new LettuceConnectionFactory(new RedisSocketConfiguration("/var/run/redis
 ```
 
 - Configuring the Jedis Connector: Jedis is a community-driven connector supported by the Spring Data Redis module through the org.springframework.data.redis.connection.jedis package.
-Add the following to the pom.xml files dependencies element:
+  Add the following to the pom.xml files dependencies element:
 
 ```xml
 <dependencies>
@@ -1302,7 +1287,7 @@ Configuration Properties:
 Sometimes, direct interaction with one of the Sentinels is required. Using RedisConnectionFactory.getSentinelConnection() or RedisConnection.getSentinelCommands() gives you access to the first active Sentinel configured.
 
 - Redis Cluster: Cluster support is based on the same building blocks as non-clustered communication. RedisClusterConnection , an extension to RedisConnection , handles the communication with the Redis Cluster and translates errors into the Spring DAO exception hierarchy. RedisClusterConnection instances are created with the
-RedisConnectionFactory , which has to be set up with the associated RedisClusterConfiguration , as shown in the following example:
+  RedisConnectionFactory , which has to be set up with the associated RedisClusterConfiguration , as shown in the following example:
 
 Example 1. Sample RedisConnectionFactory Configuration for Redis Cluster
 
@@ -1348,3 +1333,28 @@ Configuration Properties
 
 The initial configuration points driver libraries to an initial set of cluster nodes. Changes resulting from live cluster reconfiguration are kept only in the native driver and are not written back to the configuration
 
+## Flyway to Manage Database Migrations
+
+Flyway works directly with Spring Boot’s startup process without needing much input from you. After you include the right dependency, Spring Boot takes care of wiring it into the startup flow and running your migration scripts in the right order.
+
+Flyway hooks into Spring Boot early during the initialization process. The moment your application begins starting and the Spring context starts loading beans, Spring Boot detects Flyway through the presence of the flyway-core dependency in your classpath. That detection step is what triggers the Flyway auto-configuration.
+Once detected, Spring Boot creates a FlywayAutoConfiguration bean and prepares the migration process before your application fully starts. Migrations run before any @PostConstruct methods, ApplicationRunner, or CommandLineRunner code is executed. This ordering is deliberate because Flyway needs to update the schema before anything tries to use the database.
+
+By default, Flyway looks for migration scripts inside:- `src/main/resources/db/migration`.
+Flyway applies scripts that follow the versioning pattern:- `V1__init_schema.sql`, `V2__add_index_to_table.sql`.
+
+These filenames are parsed by Flyway to determine the order. The prefix V is short for version, and double underscores separate the version from a human-readable description. Any other files in the migration folder that don’t match this format will be ignored.
+Flyway doesn’t require version numbers to be consecutive, so skipping one doesn’t break anything by itself. But if you later add a script with a version lower than the most recent one applied, it’s treated as out-of-order and Flyway stops unless the outOfOrder setting is turned on. Changing a script that’s already been applied still causes a checksum mismatch, and Flyway exits with an error.
+
+_Transactional Behavior and Locking_ - Flyway runs migrations using transactions when the database supports it. On systems like PostgreSQL, this means all of your schema changes for a given migration will either complete or fail together. This gives a strong safety net, especially during upgrades. On databases that don’t support DDL transactions, like older MySQL versions, Flyway falls back to running commands outside a transaction but still tracks them in the metadata.
+
+**Default Behavior Without Any Code** - You don’t need to write a single line of Java to use Flyway with Spring Boot. Once the dependency is in place and your SQL files are organized properly, Flyway handles everything.
+
+```xml
+ <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-flyway</artifactId>
+    </dependency>
+```
+
+You can also disable automatic migrations in some environments using:- `spring.flyway.enabled=false`
