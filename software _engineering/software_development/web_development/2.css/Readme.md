@@ -342,6 +342,9 @@ select {
 }
 ```
 
+`inherit` keyword forces inheritance on a certain property.
+`initial` keyword resets a property to its initial value.
+
 ## variables
 
 Used in other declarations using the var() function.E.g --variable-name: value
