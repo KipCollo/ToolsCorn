@@ -229,3 +229,5 @@ Data storage can be local and/or remote. Mobile devices can restrict storage to 
 
 **MVC and Dependency Injection**:- MVC (Model-View-Controller) is a design pattern used by software engineers (including PHP application designers) to communicate between the view and model using a controller. The controller is software that transfers any user input to the model. MVC design can be considered circular because the model, controller, and view have the ability to communicate with each other. The standard three-tier model is linear; for the Interface to receive or pass information to the data tier, it must pass the information through the business rules tier.
 MVC and component-based design can use dependency injection. Dependency injection allows the program (client) that will use a block of code (such as a class) while not know the actual implementation of the block of code. This allows for independent development, updating, testing, and reusability of modules.
+
+##

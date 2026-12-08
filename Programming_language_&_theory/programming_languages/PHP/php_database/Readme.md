@@ -305,7 +305,38 @@ $con->query($delete);
 
 ---
 
-## POSTGRESQL
+## PostgresSQL
 
-- `pg_connect(string $connection_string,int $flags =0)`:-Opens a PostgreSQL connection specified by the connection_string.
+PostgreSQL database is an open source product and available without cost. Postgres, developed originally in the UC Berkeley Computer Science Department, pioneered many of the object-relational concepts now becoming available in some commercial databases. It provides SQL92/SQL99 language support, transactions, referential integrity, stored procedures and type extensibility. PostgreSQL is an open source descendant of this original Berkeley code.
+
+To use PostgreSQL support, you need `libpq (the PostgreSQL C client library)`. As of PHP 8.0.0, libpq 9.1 or later is required. As of PHP 8.4.0, libpq 10.0 or later is required. PostgreSQL supports many character encodings including multibyte character encoding.
+
+_Installation_ - In order to enable PostgreSQL support, --with-pgsql[=DIR] is required when you compile PHP. DIR is the PostgreSQL base install directory, defaults to /usr/local/pgsql. If shared object module is available, PostgreSQL module may be loaded using extension directive in php.ini or dl() function.
+
+**Connection**
+
+- _`pg_connect()`_ — opens a connection to a PostgreSQL database specified by the connection_string.
+  pg_connect(string $connection_string,int $flags =0):-Opens a PostgreSQL connection specified by the connection_string.
   If a second call is made to pg_connect() with same connection_string as an existing connection,the existing connection will be returned unless you pass `PGSQL_CONNECT_FORCE_NEW` as flag.
+
+```php
+$dbconn = pg_connect("dbname=mary"); //connect to a database named "mary"
+$dbconn2 = pg_connect("host=localhost port=5432 dbname=mary user=lamb password=foo"); // connect to a database named "mary" on "localhost" at port "5432" with a username and password
+$conn_string = "host=sheep port=5432 dbname=test user=lamb password=bar";
+$dbconn4 = pg_connect($conn_string);
+//connect to a database named "test" on the host "sheep" with a username and password
+
+$dbconn5 = pg_connect("host=localhost options='--client_encoding=UTF8'");
+//connect to a database on "localhost" and set the command line parameter which tells the encoding is in UTF-8
+```
+
+`pg_query_params` — Submits a command to the server and waits for the result, with the ability to pass parameters separately from the SQL command text
+pg_query_params() is like pg_query(), but offers additional functionality: parameter values can be specified separately from the command string proper.
+
+If parameters are used, they are referred to in the query string as $1, $2, etc. The same parameter may appear more than once in the query; the same value will be used in that case. params specifies the actual values of the parameters. A null value in this array means the corresponding parameter is SQL NULL.
+
+The primary advantage of pg_query_params() over pg_query() is that parameter values may be separated from the query string, thus avoiding the need for tedious and error-prone quoting and escaping. Unlike pg_query(), pg_query_params() allows at most one SQL command in the given string. (There can be semicolons in it, but not more than one nonempty command.)
+
+```php
+$result = pg_query_params($dbconn, 'SELECT * FROM shops WHERE name = $1', array("Joe's Widgets"));
+```
