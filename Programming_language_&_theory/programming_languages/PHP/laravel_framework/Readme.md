@@ -3,7 +3,6 @@
 Laravel is a web application framework with expressive, elegant syntax. A web framework provides a structure and starting point for creating your application, allowing you to focus on creating something amazing while we sweat the details.
 Laravel strives to provide an amazing developer experience while providing powerful features such as thorough dependency injection, an expressive database abstraction layer, queues and scheduled jobs, unit and integration testing, and more.
 
-
 ## Installation
 
 **Installing PHP and the Laravel Installer** - Before creating your first Laravel application, make sure that your local machine has PHP, Composer, and the Laravel installer installed. In addition, you should install either Node and NPM or Bun so that you can compile your application's frontend assets.
@@ -27,7 +26,7 @@ npm install && npm run build
 composer run dev
 ```
 
-*Laravel Herd* is a blazing fast, native Laravel and PHP development environment for macOS and Windows. It provides everything that you need to get started with Laravel development. It ships with PHP, nginx, dnsmasq and Node.js.
+_Laravel Herd_ is a blazing fast, native Laravel and PHP development environment for macOS and Windows. It provides everything that you need to get started with Laravel development. It ships with PHP, nginx, dnsmasq and Node.js.
 Herd uses native binaries for PHP, nginx, and other services, making it faster than other PHP development environments.Herd includes binaries for Composer, the Laravel installer, and Expose, making them available to your CLI automatically.
 Herd provides everything that you need to get started with Laravel development for free but it offers great capabilities with Herd Pro.
 Herd comes with PHP 7.4 - 8.4, and you can switch between these versions in seconds. Herd even lets you pin sites to specific PHP versions.Herd keeps all of your PHP installations up to date and notifies you about new updates in time.
@@ -36,32 +35,41 @@ Laravel Herd is a blazing fast, native Laravel and PHP development environment f
 Once you install Herd, you're ready to start developing with Laravel. Herd includes command line tools for php, composer, laravel, expose, node, npm, and nvm.
 Herd Pro augments Herd with additional powerful features, such as the ability to create and manage local MySQL, Postgres, and Redis databases, as well as local mail viewing and log monitoring.
 
-- *laragon*
-- *XAMPP*
-
+- _laragon_
+- _XAMPP_
 
 **IDE Support**:- You are free to use any code editor you wish when developing Laravel applications; however, PhpStorm offers extensive support for Laravel and its ecosystem, including Laravel Pint.
 In addition, the community maintained Laravel Idea PhpStorm plugin offers a variety of helpful IDE augmentations, including code generation, Eloquent syntax completion, validation rule completion, and more.
 If you develop in Visual Studio Code (VS Code), the official Laravel VS Code Extension is now available. This extension brings Laravel-specific tools directly into your VS Code environment, enhancing productivity.
 
-
 ## Starter Kits
 
-To give you a head start building your new Laravel application, we are happy to offer authentication and application starter kits. These kits automatically scaffold your application with the routes, controllers, and views you need to register and authenticate your application's users.
+Starter kits automatically scaffold your application with the routes, controllers, and views you need to register and authenticate your application's users.The starter kits use Laravel Fortify to provide authentication.
 While you are welcome to use these starter kits, they are not required. You are free to build your own application from the ground up by simply installing a fresh copy of Laravel.
 
-`Laravel Breeze`:- is a minimal, simple implementation of all of Laravel's authentication features, including login, registration, password reset, email verification, and password confirmation. In addition, Breeze includes a simple "profile" page where the user may update their name, email address, and password.
-Laravel Breeze's default view layer is made up of simple Blade templates styled with Tailwind CSS. Additionally, Breeze provides scaffolding options based on Livewire or Inertia, with the choice of using Vue or React for the Inertia-based scaffolding.
+`React` - React starter kit provides a robust, modern starting point for building Laravel applications with a React frontend using Inertia.
+Inertia allows you to build modern, single-page React applications using classic server-side routing and controllers. This lets you enjoy the frontend power of React combined with the incredible backend productivity of Laravel and lightning-fast Vite compilation.
+The React starter kit utilizes React 19, TypeScript, Tailwind, and the shadcn/ui component library.
 
-`Laravel Jetstream`:- While Laravel Breeze provides a simple and minimal starting point for building a Laravel application, Jetstream augments that functionality with more robust features and additional frontend technology stacks. For those brand new to Laravel, we recommend learning the ropes with Laravel Breeze before graduating to Laravel Jetstream.
-Jetstream provides a beautifully designed application scaffolding for Laravel and includes login, registration, email verification, two-factor authentication, session management, API support via Laravel Sanctum, and optional team management. Jetstream is designed using Tailwind CSS and offers your choice of Livewire or Inertia driven frontend scaffolding.
+`Svelte` - Svelte starter kit provides a robust, modern starting point for building Laravel applications with a Svelte frontend using Inertia.
+Inertia allows you to build modern, single-page Svelte applications using classic server-side routing and controllers. This lets you enjoy the frontend power of Svelte combined with the incredible backend productivity of Laravel and lightning-fast Vite compilation.
+The Svelte starter kit utilizes Svelte 5, TypeScript, Tailwind, and the shadcn-svelte component library.
 
+`Vue` - Vue starter kit provides a great starting point for building Laravel applications with a Vue frontend using Inertia.
+Inertia allows you to build modern, single-page Vue applications using classic server-side routing and controllers. This lets you enjoy the frontend power of Vue combined with the incredible backend productivity of Laravel and lightning-fast Vite compilation.
+The Vue starter kit utilizes the Vue Composition API, TypeScript, Tailwind, and the shadcn-vue component library.
+
+`Livewire` - Livewire starter kit provides the perfect starting point for building Laravel applications with a Laravel Livewire frontend.
+Livewire is a powerful way of building dynamic, reactive, frontend UIs using just PHP. It's a great fit for teams that primarily use Blade templates and are looking for a simpler alternative to JavaScript-driven SPA frameworks like React, Svelte, and Vue.
+The Livewire starter kit utilizes Livewire, Tailwind, and the Flux UI component library.
+
+`Agent Kit` - Agent Kit is a starter kit for building AI agents that work in Slack, Telegram, and GitHub. Unlike the other starter kits, it doesn't include a web frontend or user authentication. You may create an Agent Kit application using Composer:
 
 ## Directory Structure
 
 The default Laravel application structure is intended to provide a great starting point for both large and small applications. But you are free to organize your application however you like. Laravel imposes almost no restrictions on where any given class is located - as long as Composer can autoload the class.
 
-*The Root Directory* -
+_The Root Directory_ -
 
 1. The app Directory-The app directory contains the core code of your application,almost all of the classes in your application will be in this directory.
 2. The bootstrap Directory-The bootstrap directory contains the app.php file which bootstraps the framework. This directory also houses a cache directory which contains framework generated files for performance optimization such as the route and services cache files.
@@ -74,7 +82,7 @@ The default Laravel application structure is intended to provide a great startin
 9. The tests Directory-The tests directory contains your automated tests. Example Pest or PHPUnit unit tests and feature tests are provided out of the box. Each test class should be suffixed with the word Test. You may run your tests using the /vendor/bin/pest or /vendor/bin/phpunit commands. Or, if you would like a more detailed and beautiful representation of your test results, you may run your tests using the php artisan test Artisan command.
 10. The vendor Directory-The vendor directory contains your Composer dependencies.
 
-*The App Directory*-The majority of your application is housed in the app directory. By default, this directory is namespaced under App and is autoloaded by Composer using the PSR-4 autoloading standard.
+_The App Directory_-The majority of your application is housed in the app directory. By default, this directory is namespaced under App and is autoloaded by Composer using the PSR-4 autoloading standard.
 
 1. The Broadcasting Directory-The Broadcasting directory contains all of the broadcast channel classes for your application. These classes are generated using the make:channel command. This directory does not exist by default, but will be created for you when you create your first channel.
 2. The Console Directory-The Console directory contains all of the custom Artisan commands for your application. These commands may be generated using the make:command command.
@@ -88,9 +96,8 @@ The default Laravel application structure is intended to provide a great startin
 10. The Notifications Directory-This directory does not exist by default, but will be created for you if you execute the make:notification Artisan command. The Notifications directory contains all of the "transactional" notifications that are sent by your application, such as simple notifications about events that happen within your application. Laravel's notification feature abstracts sending notifications over a variety of drivers such as email, Slack, SMS, or stored in a database.
 11. The Policies Directory-This directory does not exist by default, but will be created for you if you execute the make:policy Artisan command. The Policies directory contains the authorization policy classes for your application. Policies are used to determine if a user can perform a given action against a resource.
 12. The Providers Directory-The Providers directory contains all of the service providers for your application. Service providers bootstrap your application by binding services in the service container, registering events, or performing any other tasks to prepare your application for incoming requests.
-In a fresh Laravel application, this directory will already contain the AppServiceProvider. You are free to add your own providers to this directory as needed.
+    In a fresh Laravel application, this directory will already contain the AppServiceProvider. You are free to add your own providers to this directory as needed.
 13. The Rules Directory-This directory does not exist by default, but will be created for you if you execute the make:rule Artisan command. The Rules directory contains the custom validation rule objects for your application. Rules are used to encapsulate complicated validation logic in a simple object. For more information, check out the validation documentation.
-
 
 ## Difference between config files and the .env file
 
@@ -104,4 +111,3 @@ Notice that any URL that does not have a specific entry in renders a “404 not 
 `Laravel the Full Stack Framework`:- Laravel may serve as a full stack framework. By "full stack" framework we mean that you are going to use Laravel to route requests to your application and render your frontend via Blade templates or a single-page application hybrid technology like Inertia. This is the most common way to use the Laravel framework, and, in our opinion, the most productive way to use Laravel.
 
 `Laravel the API Backend`:- Laravel may serve as an API backend to a JavaScript single-page application or mobile application. For example, you might use Laravel as an API backend for your Next.js application. In this context, you may use Laravel to provide authentication and data storage / retrieval for your application, while also taking advantage of Laravel's powerful services such as queues, emails, notifications, and more.
-
