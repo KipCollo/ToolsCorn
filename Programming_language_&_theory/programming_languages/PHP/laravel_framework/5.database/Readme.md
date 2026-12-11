@@ -31,7 +31,6 @@ DB_FOREIGN_KEYS=false
 
 If you use the Laravel installer to create your Laravel application and select SQLite as your database, Laravel will automatically create a database/database.sqlite file and run the default database migrations for you.
 
-
 - **Microsoft SQL Server Configuration**:- To use a Microsoft SQL Server database, you should ensure that you have the `sqlsrv` and `pdo_sqlsrv` PHP extensions installed as well as any dependencies they may require such as the Microsoft SQL ODBC driver.
 
 `Configuration Using URLs` - Typically, database connections are configured using multiple configuration values such as host, database, username, password, etc. Each of these configuration values has its own corresponding environment variable. This means that when configuring your database connection information on a production server, you need to manage several environment variables.
@@ -61,7 +60,7 @@ To see how read / write connections should be configured, let's look at this exa
         ],
     ],
     'sticky' => true,
- 
+
     'database' => env('DB_DATABASE', 'laravel'),
     'username' => env('DB_USERNAME', 'root'),
     'password' => env('DB_PASSWORD', ''),
@@ -89,13 +88,13 @@ To run a basic SELECT query, you may use the select method on the DB facade:
 
 ```php
 <?php
- 
+
 namespace App\Http\Controllers;
- 
+
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
- 
+
 class UserController extends Controller
 {
     /**
@@ -114,7 +113,7 @@ The select method will always return an array of results. Each result within the
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 $users = DB::select('select * from users');
 foreach ($users as $user) {
     echo $user->name;
@@ -147,7 +146,7 @@ $results = DB::select('select * from users where id = :id', ['id' => 1]);
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 DB::insert('insert into users (id, name) values (?, ?)', [1, 'Marc']);
 ```
 
@@ -157,7 +156,7 @@ The update method should be used to update existing records in the database. The
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 $affected = DB::update(
     'update users set votes = 100 where name = ?',
     ['Anita']
@@ -170,7 +169,7 @@ The delete method should be used to delete records from the database. Like updat
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 $deleted = DB::delete('delete from users');
 ```
 
@@ -206,7 +205,7 @@ If your application defines multiple connections in your config/database.php con
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 $users = DB::connection('sqlite')->select(/* ... */);
 ```
 
@@ -222,13 +221,13 @@ If you would like to specify a closure that is invoked for each SQL query execut
 
 ```php
 <?php
- 
+
 namespace App\Providers;
- 
+
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
- 
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -238,7 +237,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // ...
     }
- 
+
     /**
      * Bootstrap any application services.
      */
@@ -260,14 +259,14 @@ A common performance bottleneck of modern web applications is the amount of time
 
 ```php
 <?php
- 
+
 namespace App\Providers;
- 
+
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Events\QueryExecuted;
- 
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -277,7 +276,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // ...
     }
- 
+
     /**
      * Bootstrap any application services.
      */
@@ -296,10 +295,10 @@ You may use the transaction method provided by the DB facade to run a set of ope
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 DB::transaction(function () {
     DB::update('update users set votes = 1');
- 
+
     DB::delete('delete from posts');
 });
 ```
@@ -310,10 +309,10 @@ The transaction method accepts an optional second argument which defines the num
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 DB::transaction(function () {
     DB::update('update users set votes = 1');
- 
+
     DB::delete('delete from posts');
 }, 5);
 ```
@@ -324,7 +323,7 @@ If you would like to begin a transaction manually and have complete control over
 
 ```php
 use Illuminate\Support\Facades\DB;
- 
+
 DB::beginTransaction();
 ```
 
@@ -341,7 +340,6 @@ DB::commit();
 ```
 
 The DB facade's transaction methods control the transactions for both the query builder and Eloquent ORM.
-
 
 ## Connecting to the Database CLI
 
@@ -379,7 +377,7 @@ In addition, you may use the following Schema methods to inspect your database:
 
 ```php
 use Illuminate\Support\Facades\Schema;
- 
+
 $tables = Schema::getTables();
 $views = Schema::getViews();
 $columns = Schema::getColumns('users');
@@ -414,7 +412,7 @@ use App\Notifications\DatabaseApproachingMaxConnections;
 use Illuminate\Database\Events\DatabaseBusy;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
- 
+
 /**
  * Bootstrap any application services.
  */
@@ -430,35 +428,28 @@ public function boot(): void
 }
 ```
 
-
---------------
-
+---
 
 ## Migrations
 
 Migrations are like version control for your database, allowing your team to define and share the application's database schema definition. If you have ever had to tell a teammate to manually add a column to their local database schema after pulling in your changes from source control, you've faced the problem that database migrations solve.
 The Laravel Schema facade provides database agnostic support for creating and manipulating tables across all of Laravel's supported database systems. Typically, migrations will use this facade to create and modify database tables and columns.
 
-`Generating Migrations` - You may use the make:migration Artisan command to generate a database migration. The new migration will be placed in your database/migrations directory. Each migration filename contains a timestamp that allows Laravel to determine the order of the migrations:
-
-`Migration Structure` - A migration class contains two methods: up and down. The up method is used to add new tables, columns, or indexes to your database, while the down method should reverse the operations performed by the up method.
-
-You may use the make:migration Artisan command to generate a database migration. The new migration will be placed in your database/migrations directory. Each migration filename contains a timestamp that allows Laravel to determine the order of the migrations:
+**Generating Migrations** - You may use the `make:migration` Artisan command to generate a database migration. The new migration will be placed in your database/migrations directory. Each migration filename contains a timestamp that allows Laravel to determine the order of the migrations:
 
 ```sh
 php artisan make:migration create_flights_table
 ```
 
 Laravel will use the name of the migration to attempt to guess the name of the table and whether or not the migration will be creating a new table. If Laravel is able to determine the table name from the migration name, Laravel will pre-fill the generated migration file with the specified table. Otherwise, you may simply specify the table in the migration file manually.
-
 If you would like to specify a custom path for the generated migration, you may use the --path option when executing the make:migration command. The given path should be relative to your application's base path.
 
+`Migration Structure` - A migration class contains two methods: up and down. The up method is used to add new tables, columns, or indexes to your database, while the down method should reverse the operations performed by the up method.
 
-**Squashing Migrations**:- As you build your application, you may accumulate more and more migrations over time. This can lead to your database/migrations directory becoming bloated with potentially hundreds of migrations. If you would like, you may "squash" your migrations into a single SQL file. To get started, execute the schema:dump command:
+_Squashing Migrations_:- As you build your application, you may accumulate more and more migrations over time. This can lead to your `database/migrations` directory becoming bloated with potentially hundreds of migrations. If you would like, you may "squash" your migrations into a single SQL file. To get started, execute the schema:dump command:
 
 ```sh
 php artisan schema:dump
- 
 # Dump the current database schema and prune all existing migrations...
 php artisan schema:dump --prune
 ```
@@ -475,19 +466,13 @@ php artisan schema:dump --database=testing --prune
 You should commit your database schema file to source control so that other new developers on your team may quickly create your application's initial database structure.
 Migration squashing is only available for the MariaDB, MySQL, PostgreSQL, and SQLite databases and utilizes the database's command-line client.
 
-**Migration Structure**:- A migration class contains two methods: up and down. The up method is used to add new tables, columns, or indexes to your database, while the down method should reverse the operations performed by the up method.
+**Migration Structure**:- A migration class contains two methods: `up and down`. The up method is used to add new tables, columns, or indexes to your database, while the down method should reverse the operations performed by the up method.
 Within both of these methods, you may use the Laravel schema builder to expressively create and modify tables.For example, the following migration creates a flights table:
 
 ```php
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
- 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    // Run the migrations.
     public function up(): void
     {
         Schema::create('flights', function (Blueprint $table) {
@@ -497,10 +482,8 @@ return new class extends Migration
             $table->timestamps();
         });
     }
- 
-    /**
-     * Reverse the migrations.
-     */
+
+    // Reverse the migrations.
     public function down(): void
     {
         Schema::drop('flights');
@@ -508,66 +491,37 @@ return new class extends Migration
 };
 ```
 
-*Setting the Migration Connection*:- If your migration will be interacting with a database connection other than your application's default database connection, you should set the $connection property of your migration:
+_Setting the Migration Connection_:- If your migration will be interacting with a database connection other than your application's default database connection, you should set the $connection property of your migration:
 
 ```php
-/**
- * The database connection that should be used by the migration.
- *
- * @var string
- */
+// The database connection that should be used by the migration.
 protected $connection = 'pgsql';
- 
-/**
- * Run the migrations.
- */
-public function up(): void
-{
-    // ...
-}
+// Run the migrations.
+public function up(): void{}
 ```
 
-*Skipping Migrations*:- Sometimes a migration might be meant to support a feature that is not yet active and you do not want it to run yet. In this case you may define a shouldRun method on the migration. If the shouldRun method returns false, the migration will be skipped:
+_Skipping Migrations_:- Sometimes a migration might be meant to support a feature that is not yet active and you do not want it to run yet. In this case you may define a shouldRun method on the migration. If the shouldRun method returns false, the migration will be skipped:
 
 ```php
-use App\Models\Flight;
-use Laravel\Pennant\Feature;
- 
-/**
- * Determine if this migration should run.
- */
+// Determine if this migration should run.
 public function shouldRun(): bool
 {
     return Feature::active(Flight::class);
 }
 ```
 
-
-**Running Migrations**:- To run all of your outstanding migrations, execute the migrate Artisan command:
-
-```sh
-php artisan migrate
-```
-
-If you would like to see which migrations have already run and which are still pending, you may use the migrate:status Artisan command:
-
-```sh
-php artisan migrate:status
-```
-
+**Running Migrations**:- To run all of your outstanding migrations, execute the migrate Artisan command. If you would like to see which migrations have already run and which are still pending, you may use the migrate:status Artisan command:
 If you provide the --step option to the migrate command, the command will run each migration as its own batch, allowing you to roll back individual migrations later using the migrate:rollback command:
-
-```sh
-php artisan migrate --step
-```
-
 If you would like to see the SQL statements that will be executed by the migrations without actually running them, you may provide the --pretend flag to the migrate command:
 
 ```sh
+php artisan migrate
+php artisan migrate:status
+php artisan migrate --step
 php artisan migrate --pretend
 ```
 
-*Isolating Migration Execution*:- If you are deploying your application across multiple servers and running migrations as part of your deployment process, you likely do not want two servers attempting to migrate the database at the same time. To avoid this, you may use the isolated option when invoking the migrate command.
+_Isolating Migration Execution_:- If you are deploying your application across multiple servers and running migrations as part of your deployment process, you likely do not want two servers attempting to migrate the database at the same time. To avoid this, you may use the isolated option when invoking the migrate command.
 When the isolated option is provided, Laravel will acquire an atomic lock using your application's cache driver before attempting to run your migrations. All other attempts to run the migrate command while that lock is held will not execute; however, the command will still exit with a successful exit status code:
 
 ```sh
@@ -576,14 +530,13 @@ php artisan migrate --isolated
 
 To utilize this feature, your application must be using the memcached, redis, dynamodb, database, file, or array cache driver as your application's default cache driver. In addition, all servers must be communicating with the same central cache server.
 
-
-*Forcing Migrations to Run in Production*:- Some migration operations are destructive, which means they may cause you to lose data. In order to protect you from running these commands against your production database, you will be prompted for confirmation before the commands are executed. To force the commands to run without a prompt, use the --force flag:
+_Forcing Migrations to Run in Production_:- Some migration operations are destructive, which means they may cause you to lose data. In order to protect you from running these commands against your production database, you will be prompted for confirmation before the commands are executed. To force the commands to run without a prompt, use the --force flag:
 
 ```sh
 php artisan migrate --force
 ```
 
-*Rolling Back Migrations*:- To roll back the latest migration operation, you may use the rollback Artisan command. This command rolls back the last "batch" of migrations, which may include multiple migration files:
+_Rolling Back Migrations_:- To roll back the latest migration operation, you may use the rollback Artisan command. This command rolls back the last "batch" of migrations, which may include multiple migration files:
 
 ```sh
 php artisan migrate:rollback
@@ -613,11 +566,11 @@ The migrate:reset command will roll back all of your application's migrations:
 php artisan migrate:reset
 ```
 
-*Roll Back and Migrate Using a Single Command*:- The migrate:refresh command will roll back all of your migrations and then execute the migrate command. This command effectively re-creates your entire database:
+_Roll Back and Migrate Using a Single Command_:- The migrate:refresh command will roll back all of your migrations and then execute the migrate command. This command effectively re-creates your entire database:
 
 ```sh
 php artisan migrate:refresh
- 
+
 # Refresh the database and run all database seeds...
 php artisan migrate:refresh --seed
 ```
@@ -633,7 +586,7 @@ The migrate:fresh command will drop all tables from the database and then execut
 
 ```sh
 php artisan migrate:fresh
- 
+
 php artisan migrate:fresh --seed
 ```
 
@@ -647,15 +600,11 @@ The migrate:fresh command will drop all database tables regardless of their pref
 
 **Tables**
 
-*Creating Tables*:- To create a new database table, use the create method on the Schema facade. The create method accepts two arguments: the first is the name of the table, while the second is a closure which receives a Blueprint object that may be used to define the new table:
+_Creating Tables_:- To create a new database table, use the create method on the Schema facade. The create method accepts two arguments: the first is the name of the table, while the second is a closure which receives a Blueprint object that may be used to define the new table:
 
 ```php
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
- 
 Schema::create('users', function (Blueprint $table) {
     $table->id();
-    $table->string('name');
     $table->string('email');
     $table->timestamps();
 });
@@ -666,17 +615,9 @@ When creating the table, you may use any of the schema builder's column methods 
 `Determining Table / Column Existence`:- You may determine the existence of a table, column, or index using the hasTable, hasColumn, and hasIndex methods:
 
 ```php
-if (Schema::hasTable('users')) {
-    // The "users" table exists...
-}
- 
-if (Schema::hasColumn('users', 'email')) {
-    // The "users" table exists and has an "email" column...
-}
- 
-if (Schema::hasIndex('users', ['email'], 'unique')) {
-    // The "users" table exists and has a unique index on the "email" column...
-}
+if (Schema::hasTable('users')) {}// The "users" table exists...
+if (Schema::hasColumn('users', 'email')) {}// The "users" table exists and has an "email" column...
+if (Schema::hasIndex('users', ['email'], 'unique')) {}// The "users" table exists and has a unique index on the "email" column...
 ```
 
 `Database Connection and Table Options`:- If you want to perform a schema operation on a database connection that is not your application's default connection, use the connection method:
@@ -692,8 +633,6 @@ In addition, a few other properties and methods may be used to define other aspe
 ```php
 Schema::create('users', function (Blueprint $table) {
     $table->engine('InnoDB');
- 
-    // ...
 });
 ```
 
@@ -703,8 +642,6 @@ The charset and collation properties may be used to specify the character set an
 Schema::create('users', function (Blueprint $table) {
     $table->charset('utf8mb4');
     $table->collation('utf8mb4_unicode_ci');
- 
-    // ...
 });
 ```
 
@@ -713,8 +650,6 @@ The temporary method may be used to indicate that the table should be "temporary
 ```php
 Schema::create('calculations', function (Blueprint $table) {
     $table->temporary();
- 
-    // ...
 });
 ```
 
@@ -723,17 +658,12 @@ If you would like to add a "comment" to a database table, you may invoke the com
 ```php
 Schema::create('calculations', function (Blueprint $table) {
     $table->comment('Business calculations');
- 
-    // ...
 });
 ```
 
-*Updating Tables*:- The table method on the Schema facade may be used to update existing tables. Like the create method, the table method accepts two arguments: the name of the table and a closure that receives a Blueprint instance you may use to add columns or indexes to the table:
+_Updating Tables_:- The table method on the Schema facade may be used to update existing tables. Like the create method, the table method accepts two arguments: the name of the table and a closure that receives a Blueprint instance you may use to add columns or indexes to the table:
 
 ```php
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
- 
 Schema::table('users', function (Blueprint $table) {
     $table->integer('votes');
 });
@@ -742,8 +672,6 @@ Schema::table('users', function (Blueprint $table) {
 `Renaming / Dropping Tables`:- To rename an existing database table, use the rename method:
 
 ```php
-use Illuminate\Support\Facades\Schema;
- 
 Schema::rename($from, $to);
 ```
 
@@ -751,437 +679,233 @@ To drop an existing table, you may use the drop or dropIfExists methods:
 
 ```php
 Schema::drop('users');
- 
 Schema::dropIfExists('users');
 ```
 
-`Renaming Tables With Foreign Keys`:- Before renaming a table, you should verify that any foreign key constraints on the table have an explicit name in your migration files instead of letting Laravel assign a convention based name. Otherwise, the foreign key constraint name will refer to the old table name.
-
+_Renaming Tables With Foreign Keys_:- Before renaming a table, you should verify that any foreign key constraints on the table have an explicit name in your migration files instead of letting Laravel assign a convention based name. Otherwise, the foreign key constraint name will refer to the old table name.
 
 **Columns**
-*Creating Columns*:- The table method on the Schema facade may be used to update existing tables. Like the create method, the table method accepts two arguments: the name of the table and a closure that receives an Illuminate\Database\Schema\Blueprint instance you may use to add columns to the table:
+
+_Creating Columns_:- The table method on the Schema facade may be used to update existing tables. Like the create method, the table method accepts two arguments: the name of the table and a closure that receives an Illuminate\Database\Schema\Blueprint instance you may use to add columns to the table:
 
 ```php
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
- 
 Schema::table('users', function (Blueprint $table) {
     $table->integer('votes');
 });
 ```
 
-- *Available Column Types*:- The schema builder blueprint offers a variety of methods that correspond to the different types of columns you can add to your database tables. Each of the available methods are listed in the table below:
-    - Boolean Types - boolean
-    - String & Text Types - char,longText,mediumText,string,text,tinyText
-    - Numeric Types - bigIncrements,bigInteger,decimal,double,float,id,increments,integer,mediumIncrements,mediumInteger,smallIncrements,smallInteger,tinyIncrements,tinyInteger,unsignedBigInteger,unsignedInteger,unsignedMediumInteger,unsignedSmallInteger,unsignedTinyInteger.
-    - Date & Time Types:- dateTime,dateTimeTz,date,time,timeTz,timestamp,timestamps,timestampsTz,softDeletes,softDeletesTz,year.
-    - Binary Types:- binary
-    - Object & Json Types:- json,jsonb
-    - UUID & ULID Types:- ulid,ulidMorphs,uuid,uuidMorphs,nullableUlidMorphs,nullableUuidMorphs.
-    - Spatial Types:- geography,geometry
-    - Relationship Types:-foreignId,foreignIdFor,foreignUlid,foreignUuid,morphs,nullableMorphs
-    - Specialty Types:- enum,set,macAddress,ipAddress,rememberToken,vector
+- _Available Column Types_:- The schema builder blueprint offers a variety of methods that correspond to the different types of columns you can add to your database tables. Each of the available methods are listed in the table below:
+  - Boolean Types - boolean
+  - String & Text Types - char,longText,mediumText,string,text,tinyText
+  - Numeric Types - bigIncrements,bigInteger,decimal,double,float,id,increments,integer,mediumIncrements,mediumInteger,smallIncrements,smallInteger,tinyIncrements,tinyInteger,unsignedBigInteger,unsignedInteger,unsignedMediumInteger,unsignedSmallInteger,unsignedTinyInteger.
+  - Date & Time Types:- dateTime,dateTimeTz,date,time,timeTz,timestamp,timestamps,timestampsTz,softDeletes,softDeletesTz,year.
+  - Binary Types:- binary
+  - Object & Json Types:- json,jsonb
+  - UUID & ULID Types:- ulid,ulidMorphs,uuid,uuidMorphs,nullableUlidMorphs,nullableUuidMorphs.
+  - Spatial Types:- geography,geometry
+  - Relationship Types:-foreignId,foreignIdFor,foreignUlid,foreignUuid,morphs,nullableMorphs
+  - Specialty Types:- enum,set,macAddress,ipAddress,rememberToken,vector
 
-bigIncrements()
-The bigIncrements method creates an auto-incrementing UNSIGNED BIGINT (primary key) equivalent column:
+`bigIncrements()` - The bigIncrements method creates an auto-incrementing UNSIGNED BIGINT (primary key) equivalent column:
+`bigInteger()` - The bigInteger method creates a BIGINT equivalent column.
+`binary()` - The binary method creates a BLOB equivalent column.
+`boolean()` - The boolean method creates a BOOLEAN equivalent column.
+`char()` - The char method creates a CHAR equivalent column with of a given length.
+`dateTimeTz()` - The dateTimeTz method creates a DATETIME (with timezone) equivalent column with an optional fractional seconds precision.
+`dateTime()` - The dateTime method creates a DATETIME equivalent column with an optional fractional seconds precision.
+`date()` - The date method creates a DATE equivalent column.
+`decimal()` - The decimal method creates a DECIMAL equivalent column with the given precision (total digits) and scale (decimal digits).
+`double()` - The double method creates a DOUBLE equivalent column.
+`enum()` - The enum method creates a ENUM equivalent column with the given valid values.
+`float()`- The float method creates a FLOAT equivalent column with the given precision.
+`foreignId()` - The foreignId method creates an UNSIGNED BIGINT equivalent column.
+`foreignIdFor()` - The foreignIdFor method adds a {column}\_id equivalent column for a given model class. The column type will be UNSIGNED BIGINT, CHAR(36), or CHAR(26) depending on the model key type.
+`foreignUlid()` - The foreignUlid method creates a ULID equivalent column.
+`foreignUuid()` - The foreignUuid method creates a UUID equivalent column.
+`geography()` - The geography method creates a GEOGRAPHY equivalent column with the given spatial type and SRID (Spatial Reference System Identifier):
+Support for spatial types depends on your database driver. Please refer to your database's documentation. If your application is utilizing a PostgreSQL database, you must install the PostGIS extension before the geography method may be used.
+`geometry()` - The geometry method creates a GEOMETRY equivalent column with the given spatial type and SRID (Spatial Reference System Identifier):
+Support for spatial types depends on your database driver. Please refer to your database's documentation. If your application is utilizing a PostgreSQL database, you must install the PostGIS extension before the geometry method may be used.
+`id()` - The id method is an alias of the bigIncrements method. By default, the method will create an id column; however, you may pass a column name if you would like to assign a different name to the column.
+`increments()` - The increments method creates an auto-incrementing UNSIGNED INTEGER equivalent column as a primary key:
+`integer()` - The integer method creates an INTEGER equivalent column:
+`ipAddress()` - The ipAddress method creates a VARCHAR equivalent column:
+When using PostgreSQL, an INET column will be created.
+`json()` - The json method creates a JSON equivalent column:
+When using SQLite, a TEXT column will be created.
+`jsonb()` - The jsonb method creates a JSONB equivalent column:
+When using SQLite, a TEXT column will be created.
+`longText()` - The longText method creates a LONGTEXT equivalent column:
+`macAddress()` - The macAddress method creates a column that is intended to hold a MAC address. Some database systems, such as PostgreSQL, have a dedicated column type for this type of data. Other database systems will use a string equivalent column:
+`mediumIncrements()` - The mediumIncrements method creates an auto-incrementing UNSIGNED MEDIUMINT equivalent column as a primary key:
+`mediumInteger()` - The mediumInteger method creates a MEDIUMINT equivalent column:
+`mediumText()` - The mediumText method creates a MEDIUMTEXT equivalent column.
+`morphs()` - The morphs method is a convenience method that adds a {column}\_id equivalent column and a {column}\_type VARCHAR equivalent column. The column type for the {column}\_id will be UNSIGNED BIGINT, CHAR(36), or CHAR(26) depending on the model key type.
+This method is intended to be used when defining the columns necessary for a polymorphic Eloquent relationship. In the following example, taggable_id and taggable_type columns would be created.
+`nullableMorphs()` - The method is similar to the morphs method; however, the columns that are created will be "nullable":
+`nullableUlidMorphs()` - The method is similar to the ulidMorphs method; however, the columns that are created will be "nullable".
+`nullableUuidMorphs()` - The method is similar to the uuidMorphs method; however, the columns that are created will be "nullable":
+`rememberToken()` - The rememberToken method creates a nullable, VARCHAR(100) equivalent column that is intended to store the current "remember me" authentication token.
+`set()` - The set method creates a SET equivalent column with the given list of valid values:
+`smallIncrements()` - The smallIncrements method creates an auto-incrementing UNSIGNED SMALLINT equivalent column as a primary key:
+`smallInteger()` - The smallInteger method creates a SMALLINT equivalent column:
+`softDeletesTz()` - The softDeletesTz method adds a nullable deleted_at TIMESTAMP (with timezone) equivalent column with an optional fractional seconds precision. This column is intended to store the deleted_at timestamp needed for Eloquent's "soft delete" functionality:
+`softDeletes()` - The softDeletes method adds a nullable deleted_at TIMESTAMP equivalent column with an optional fractional seconds precision. This column is intended to store the deleted_at timestamp needed for Eloquent's "soft delete" functionality:
+`string()` - The string method creates a VARCHAR equivalent column of the given length:
+`text()` - The text method creates a TEXT equivalent column:
+`timeTz()` - The timeTz method creates a TIME (with timezone) equivalent column with an optional fractional seconds precision:
+`time()` - The time method creates a TIME equivalent column with an optional fractional seconds precision:
+`timestampTz()` - The timestampTz method creates a TIMESTAMP (with timezone) equivalent column with an optional fractional seconds precision:
+`timestamp()` - The timestamp method creates a TIMESTAMP equivalent column with an optional fractional seconds precision:
+`timestampsTz()` - The timestampsTz method creates created_at and updated_at TIMESTAMP (with timezone) equivalent columns with an optional fractional seconds precision:
+`timestamps()` - The timestamps method creates created_at and updated_at TIMESTAMP equivalent columns with an optional fractional seconds precision:
+`tinyIncrements()` - The tinyIncrements method creates an auto-incrementing UNSIGNED TINYINT equivalent column as a primary key:
+`tinyInteger()` - The tinyInteger method creates a TINYINT equivalent column:
+`tinyText()` - The tinyText method creates a TINYTEXT equivalent column:
+`unsignedBigInteger()` - The unsignedBigInteger method creates an UNSIGNED BIGINT equivalent column:
+`unsignedInteger()` - The unsignedInteger method creates an UNSIGNED INTEGER equivalent column:
+`unsignedMediumInteger()` - The unsignedMediumInteger method creates an UNSIGNED MEDIUMINT equivalent column:
+`unsignedSmallInteger()` - The unsignedSmallInteger method creates an UNSIGNED SMALLINT equivalent column:
+`unsignedTinyInteger()` - The unsignedTinyInteger method creates an UNSIGNED TINYINT equivalent column:
+`ulidMorphs()` - The ulidMorphs method is a convenience method that adds a {column}\_id CHAR(26) equivalent column and a {column}\_type VARCHAR equivalent column.
+This method is intended to be used when defining the columns necessary for a polymorphic Eloquent relationship that use ULID identifiers. In the following example, taggable_id and taggable_type columns would be created:
+`uuidMorphs()` - The uuidMorphs method is a convenience method that adds a {column}\_id CHAR(36) equivalent column and a {column}\_type VARCHAR equivalent column.
+This method is intended to be used when defining the columns necessary for a polymorphic Eloquent relationship that use UUID identifiers. In the following example, taggable_id and taggable_type columns would be created:
+`ulid()` - The ulid method creates a ULID equivalent column:
+`uuid()` - The uuid method creates a UUID equivalent column:
+`vector()` - The vector method creates a vector equivalent column:
+`year()` - The year method creates a YEAR equivalent column:
 
+```php
 $table->bigIncrements('id');
-
-bigInteger()
-The bigInteger method creates a BIGINT equivalent column:
-
 $table->bigInteger('votes');
-
-binary()
-The binary method creates a BLOB equivalent column:
-
 $table->binary('photo');
 
-When utilizing MySQL, MariaDB, or SQL Server, you may pass length and fixed arguments to create VARBINARY or BINARY equivalent column:
-
+//When utilizing MySQL, MariaDB, or SQL Server, you may pass length and fixed arguments to create VARBINARY or BINARY equivalent column:
 $table->binary('data', length: 16); // VARBINARY(16)
- 
 $table->binary('data', length: 16, fixed: true); // BINARY(16)
 
-boolean()
-The boolean method creates a BOOLEAN equivalent column:
-
 $table->boolean('confirmed');
-
-char()
-The char method creates a CHAR equivalent column with of a given length:
-
 $table->char('name', length: 100);
-
-dateTimeTz()
-The dateTimeTz method creates a DATETIME (with timezone) equivalent column with an optional fractional seconds precision:
-
 $table->dateTimeTz('created_at', precision: 0);
-
-dateTime()
-The dateTime method creates a DATETIME equivalent column with an optional fractional seconds precision:
-
 $table->dateTime('created_at', precision: 0);
-
-date()
-The date method creates a DATE equivalent column:
-
 $table->date('created_at');
-
-decimal()
-The decimal method creates a DECIMAL equivalent column with the given precision (total digits) and scale (decimal digits):
-
 $table->decimal('amount', total: 8, places: 2);
-
-double()
-The double method creates a DOUBLE equivalent column:
-
 $table->double('amount');
-
-enum()
-The enum method creates a ENUM equivalent column with the given valid values:
-
 $table->enum('difficulty', ['easy', 'hard']);
 
-Of course, you may use the Enum::cases() method instead of manually defining an array of allowed values:
+//Of course, you may use the Enum::cases() method instead of manually defining an array of allowed values:
 
 use App\Enums\Difficulty;
- 
 $table->enum('difficulty', Difficulty::cases());
 
-float()
-The float method creates a FLOAT equivalent column with the given precision:
-
 $table->float('amount', precision: 53);
-
-foreignId()
-The foreignId method creates an UNSIGNED BIGINT equivalent column:
-
 $table->foreignId('user_id');
-
-foreignIdFor()
-The foreignIdFor method adds a {column}_id equivalent column for a given model class. The column type will be UNSIGNED BIGINT, CHAR(36), or CHAR(26) depending on the model key type:
-
 $table->foreignIdFor(User::class);
-
-foreignUlid()
-The foreignUlid method creates a ULID equivalent column:
-
 $table->foreignUlid('user_id');
-
-foreignUuid()
-The foreignUuid method creates a UUID equivalent column:
-
 $table->foreignUuid('user_id');
-
-geography()
-The geography method creates a GEOGRAPHY equivalent column with the given spatial type and SRID (Spatial Reference System Identifier):
-
 $table->geography('coordinates', subtype: 'point', srid: 4326);
-
-Support for spatial types depends on your database driver. Please refer to your database's documentation. If your application is utilizing a PostgreSQL database, you must install the PostGIS extension before the geography method may be used.
-
-geometry()
-The geometry method creates a GEOMETRY equivalent column with the given spatial type and SRID (Spatial Reference System Identifier):
-
 $table->geometry('positions', subtype: 'point', srid: 0);
-
-Support for spatial types depends on your database driver. Please refer to your database's documentation. If your application is utilizing a PostgreSQL database, you must install the PostGIS extension before the geometry method may be used.
-
-id()
-The id method is an alias of the bigIncrements method. By default, the method will create an id column; however, you may pass a column name if you would like to assign a different name to the column:
-
 $table->id();
-
-increments()
-The increments method creates an auto-incrementing UNSIGNED INTEGER equivalent column as a primary key:
-
 $table->increments('id');
-
-integer()
-The integer method creates an INTEGER equivalent column:
-
 $table->integer('votes');
-
-ipAddress()
-The ipAddress method creates a VARCHAR equivalent column:
-
 $table->ipAddress('visitor');
-
-When using PostgreSQL, an INET column will be created.
-
-json()
-The json method creates a JSON equivalent column:
-
 $table->json('options');
-
-When using SQLite, a TEXT column will be created.
-
-jsonb()
-The jsonb method creates a JSONB equivalent column:
-
 $table->jsonb('options');
-
-When using SQLite, a TEXT column will be created.
-
-longText()
-The longText method creates a LONGTEXT equivalent column:
-
 $table->longText('description');
 
-When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a LONGBLOB equivalent column:
-
+// When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a LONGBLOB equivalent column:
 $table->longText('data')->charset('binary'); // LONGBLOB
 
-macAddress()
-The macAddress method creates a column that is intended to hold a MAC address. Some database systems, such as PostgreSQL, have a dedicated column type for this type of data. Other database systems will use a string equivalent column:
-
 $table->macAddress('device');
-
-mediumIncrements()
-The mediumIncrements method creates an auto-incrementing UNSIGNED MEDIUMINT equivalent column as a primary key:
-
 $table->mediumIncrements('id');
-
-mediumInteger()
-The mediumInteger method creates a MEDIUMINT equivalent column:
-
 $table->mediumInteger('votes');
-
-mediumText()
-The mediumText method creates a MEDIUMTEXT equivalent column:
-
 $table->mediumText('description');
 
-When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a MEDIUMBLOB equivalent column:
-
+// When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a MEDIUMBLOB equivalent column:
 $table->mediumText('data')->charset('binary'); // MEDIUMBLOB
 
-morphs()
-The morphs method is a convenience method that adds a {column}_id equivalent column and a {column}_type VARCHAR equivalent column. The column type for the {column}_id will be UNSIGNED BIGINT, CHAR(36), or CHAR(26) depending on the model key type.
-
-This method is intended to be used when defining the columns necessary for a polymorphic Eloquent relationship. In the following example, taggable_id and taggable_type columns would be created:
-
 $table->morphs('taggable');
-
-nullableMorphs()
-The method is similar to the morphs method; however, the columns that are created will be "nullable":
-
 $table->nullableMorphs('taggable');
-
-nullableUlidMorphs()
-The method is similar to the ulidMorphs method; however, the columns that are created will be "nullable":
-
 $table->nullableUlidMorphs('taggable');
-
-nullableUuidMorphs()
-The method is similar to the uuidMorphs method; however, the columns that are created will be "nullable":
-
 $table->nullableUuidMorphs('taggable');
-
-rememberToken()
-The rememberToken method creates a nullable, VARCHAR(100) equivalent column that is intended to store the current "remember me" authentication token:
-
 $table->rememberToken();
-
-set()
-The set method creates a SET equivalent column with the given list of valid values:
-
 $table->set('flavors', ['strawberry', 'vanilla']);
-
-smallIncrements()
-The smallIncrements method creates an auto-incrementing UNSIGNED SMALLINT equivalent column as a primary key:
-
 $table->smallIncrements('id');
-
-smallInteger()
-The smallInteger method creates a SMALLINT equivalent column:
-
 $table->smallInteger('votes');
-
-softDeletesTz()
-The softDeletesTz method adds a nullable deleted_at TIMESTAMP (with timezone) equivalent column with an optional fractional seconds precision. This column is intended to store the deleted_at timestamp needed for Eloquent's "soft delete" functionality:
-
 $table->softDeletesTz('deleted_at', precision: 0);
-
-softDeletes()
-The softDeletes method adds a nullable deleted_at TIMESTAMP equivalent column with an optional fractional seconds precision. This column is intended to store the deleted_at timestamp needed for Eloquent's "soft delete" functionality:
-
 $table->softDeletes('deleted_at', precision: 0);
-
-string()
-The string method creates a VARCHAR equivalent column of the given length:
-
 $table->string('name', length: 100);
-
-text()
-The text method creates a TEXT equivalent column:
-
 $table->text('description');
-
-When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a BLOB equivalent column:
-
-$table->text('data')->charset('binary'); // BLOB
-
-timeTz()
-The timeTz method creates a TIME (with timezone) equivalent column with an optional fractional seconds precision:
-
 $table->timeTz('sunrise', precision: 0);
 
-time()
-The time method creates a TIME equivalent column with an optional fractional seconds precision:
+//When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a BLOB equivalent column:
+$table->text('data')->charset('binary'); // BLOB
 
 $table->time('sunrise', precision: 0);
-
-timestampTz()
-The timestampTz method creates a TIMESTAMP (with timezone) equivalent column with an optional fractional seconds precision:
-
 $table->timestampTz('added_at', precision: 0);
-
-timestamp()
-The timestamp method creates a TIMESTAMP equivalent column with an optional fractional seconds precision:
-
 $table->timestamp('added_at', precision: 0);
-
-timestampsTz()
-The timestampsTz method creates created_at and updated_at TIMESTAMP (with timezone) equivalent columns with an optional fractional seconds precision:
-
 $table->timestampsTz(precision: 0);
-
-timestamps()
-The timestamps method creates created_at and updated_at TIMESTAMP equivalent columns with an optional fractional seconds precision:
-
 $table->timestamps(precision: 0);
-
-tinyIncrements()
-The tinyIncrements method creates an auto-incrementing UNSIGNED TINYINT equivalent column as a primary key:
-
 $table->tinyIncrements('id');
-
-tinyInteger()
-The tinyInteger method creates a TINYINT equivalent column:
-
 $table->tinyInteger('votes');
-
-tinyText()
-The tinyText method creates a TINYTEXT equivalent column:
-
 $table->tinyText('notes');
 
-When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a TINYBLOB equivalent column:
-
+// When utilizing MySQL or MariaDB, you may apply a binary character set to the column in order to create a TINYBLOB equivalent column:
 $table->tinyText('data')->charset('binary'); // TINYBLOB
 
-unsignedBigInteger()
-The unsignedBigInteger method creates an UNSIGNED BIGINT equivalent column:
-
 $table->unsignedBigInteger('votes');
-
-unsignedInteger()
-The unsignedInteger method creates an UNSIGNED INTEGER equivalent column:
-
 $table->unsignedInteger('votes');
-
-unsignedMediumInteger()
-The unsignedMediumInteger method creates an UNSIGNED MEDIUMINT equivalent column:
-
 $table->unsignedMediumInteger('votes');
-
-unsignedSmallInteger()
-The unsignedSmallInteger method creates an UNSIGNED SMALLINT equivalent column:
-
 $table->unsignedSmallInteger('votes');
-
-unsignedTinyInteger()
-The unsignedTinyInteger method creates an UNSIGNED TINYINT equivalent column:
-
 $table->unsignedTinyInteger('votes');
-
-ulidMorphs()
-The ulidMorphs method is a convenience method that adds a {column}_id CHAR(26) equivalent column and a {column}_type VARCHAR equivalent column.
-
-This method is intended to be used when defining the columns necessary for a polymorphic Eloquent relationship that use ULID identifiers. In the following example, taggable_id and taggable_type columns would be created:
-
 $table->ulidMorphs('taggable');
-
-uuidMorphs()
-The uuidMorphs method is a convenience method that adds a {column}_id CHAR(36) equivalent column and a {column}_type VARCHAR equivalent column.
-
-This method is intended to be used when defining the columns necessary for a polymorphic Eloquent relationship that use UUID identifiers. In the following example, taggable_id and taggable_type columns would be created:
-
 $table->uuidMorphs('taggable');
-
-ulid()
-The ulid method creates a ULID equivalent column:
-
 $table->ulid('id');
-
-uuid()
-The uuid method creates a UUID equivalent column:
-
 $table->uuid('id');
-
-vector()
-The vector method creates a vector equivalent column:
-
 $table->vector('embedding', dimensions: 100);
 
-When utilizing PostgreSQL, the pgvector extension must be loaded before vector columns can be created:
-
+// When utilizing PostgreSQL, the pgvector extension must be loaded before vector columns can be created:
 Schema::ensureVectorExtensionExists();
-
-year()
-The year method creates a YEAR equivalent column:
-
 $table->year('birth_year');
+```
 
-Column Modifiers
-In addition to the column types listed above, there are several column "modifiers" you may use when adding a column to a database table. For example, to make the column "nullable", you may use the nullable method:
+_Column Modifiers_ - In addition to the column types listed above, there are several column "modifiers" you may use when adding a column to a database table. For example, to make the column "nullable", you may use the nullable method:
 
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
- 
+```php
 Schema::table('users', function (Blueprint $table) {
     $table->string('email')->nullable();
 });
+```
 
 The following table contains all of the available column modifiers. This list does not include index modifiers:
 
-Modifier	Description
-->after('column')	Place the column "after" another column (MariaDB / MySQL).
-->autoIncrement()	Set INTEGER columns as auto-incrementing (primary key).
-->charset('utf8mb4')	Specify a character set for the column (MariaDB / MySQL).
-->collation('utf8mb4_unicode_ci')	Specify a collation for the column.
-->comment('my comment')	Add a comment to a column (MariaDB / MySQL / PostgreSQL).
-->default($value)	Specify a "default" value for the column.
-->first()	Place the column "first" in the table (MariaDB / MySQL).
-->from($integer)	Set the starting value of an auto-incrementing field (MariaDB / MySQL / PostgreSQL).
-->instant()	Add or modify the column using an instant operation (MySQL).
-->invisible()	Make the column "invisible" to SELECT * queries (MariaDB / MySQL).
-->lock($mode)	Specify a lock mode for the column operation (MySQL).
-->nullable($value = true)	Allow NULL values to be inserted into the column.
-->storedAs($expression)	Create a stored generated column (MariaDB / MySQL / PostgreSQL / SQLite).
-->unsigned()	Set INTEGER columns as UNSIGNED (MariaDB / MySQL).
-->useCurrent()	Set TIMESTAMP columns to use CURRENT_TIMESTAMP as default value.
-->useCurrentOnUpdate()	Set TIMESTAMP columns to use CURRENT_TIMESTAMP when a record is updated (MariaDB / MySQL).
-->virtualAs($expression)	Create a virtual generated column (MariaDB / MySQL / SQLite).
-->generatedAs($expression)	Create an identity column with specified sequence options (PostgreSQL).
-->always()	Defines the precedence of sequence values over input for an identity column (PostgreSQL).
-Default Expressions
-The default modifier accepts a value or an Illuminate\Database\Query\Expression instance. Using an Expression instance will prevent Laravel from wrapping the value in quotes and allow you to use database specific functions. One situation where this is particularly useful is when you need to assign default values to JSON columns:
+- ->after('column') - Place the column "after" another column (MariaDB / MySQL).
+- ->autoIncrement() - Set INTEGER columns as auto-incrementing (primary key).
+- ->charset('utf8mb4') - Specify a character set for the column (MariaDB / MySQL).
+- ->collation('utf8mb4_unicode_ci') - Specify a collation for the column.
+- ->comment('my comment') - Add a comment to a column (MariaDB / MySQL / PostgreSQL).
+- ->default($value) - Specify a "default" value for the column.
+- ->first() - Place the column "first" in the table (MariaDB / MySQL).
+- ->from($integer) - Set the starting value of an auto-incrementing field (MariaDB / MySQL / PostgreSQL).
+- ->instant() Add or modify the column using an instant operation (MySQL).
+- ->invisible() Make the column "invisible" to SELECT \* queries (MariaDB / MySQL).
+- ->lock($mode) Specify a lock mode for the column operation (MySQL).
+- ->nullable($value = true) Allow NULL values to be inserted into the column.
+- ->storedAs($expression) Create a stored generated column (MariaDB / MySQL / PostgreSQL / SQLite).
+- ->unsigned() Set INTEGER columns as UNSIGNED (MariaDB / MySQL).
+- ->useCurrent() Set TIMESTAMP columns to use CURRENT_TIMESTAMP as default value.
+- ->useCurrentOnUpdate() Set TIMESTAMP columns to use CURRENT_TIMESTAMP when a record is updated (MariaDB / MySQL).
+- ->virtualAs($expression) Create a virtual generated column (MariaDB / MySQL / SQLite).
+- ->generatedAs($expression) Create an identity column with specified sequence options (PostgreSQL).
+- ->always() Defines the precedence of sequence values over input for an identity column (PostgreSQL).
 
-<?php
- 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Database\Query\Expression;
-use Illuminate\Database\Migrations\Migration;
- 
+`Default Expressions` - The default modifier accepts a value or an Illuminate\Database\Query\Expression instance. Using an Expression instance will prevent Laravel from wrapping the value in quotes and allow you to use database specific functions. One situation where this is particularly useful is when you need to assign default values to JSON columns:
+
+```php
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    // Run the migrations.
     public function up(): void
     {
         Schema::create('flights', function (Blueprint $table) {
@@ -1191,17 +915,19 @@ return new class extends Migration
         });
     }
 };
+```
 
 Support for default expressions depends on your database driver, database version, and the field type. Please refer to your database's documentation.
 
-Column Order
-When using the MariaDB or MySQL database, the after method may be used to add columns after an existing column in the schema:
+`Column Order` - When using the MariaDB or MySQL database, the after method may be used to add columns after an existing column in the schema:
 
+```php
 $table->after('password', function (Blueprint $table) {
     $table->string('address_line1');
     $table->string('address_line2');
     $table->string('city');
 });
+```
 
 Instant Column Operations
 When using MySQL, you may chain the instant modifier onto a column definition to indicate that the column should be added or modified using MySQL's "instant" algorithm. This algorithm allows certain schema changes to be performed without a full table rebuild, making them nearly instantaneous regardless of table size:
@@ -1216,7 +942,7 @@ DDL Locking
 When using MySQL, you may chain the lock modifier onto column, index, or foreign key definitions to control table locking during schema operations. MySQL supports several lock modes: none allows concurrent reads and writes, shared allows concurrent reads but blocks writes, exclusive blocks all concurrent access, and default lets MySQL choose the most appropriate mode:
 
 $table->string('name')->lock('none');
- 
+
 $table->index('email')->lock('shared');
 
 If the requested lock mode is incompatible with the operation, MySQL will raise an error. The lock modifier may be combined with the instant modifier to further optimize schema changes:
@@ -1227,20 +953,20 @@ Modifying Columns
 The change method allows you to modify the type and attributes of existing columns. For example, you may wish to increase the size of a string column. To see the change method in action, let's increase the size of the name column from 25 to 50. To accomplish this, we simply define the new state of the column and then call the change method:
 
 Schema::table('users', function (Blueprint $table) {
-    $table->string('name', 50)->change();
+$table->string('name', 50)->change();
 });
 
 When modifying a column, you must explicitly include all the modifiers you want to keep on the column definition - any missing attribute will be dropped. For example, to retain the unsigned, default, and comment attributes, you must call each modifier explicitly when changing the column:
 
 Schema::table('users', function (Blueprint $table) {
-    $table->integer('votes')->unsigned()->default(1)->comment('my comment')->change();
+$table->integer('votes')->unsigned()->default(1)->comment('my comment')->change();
 });
 
 The change method does not change the indexes of the column. Therefore, you may use index modifiers to explicitly add or drop an index when modifying the column:
 
 // Add an index...
 $table->bigIncrements('id')->primary()->change();
- 
+
 // Drop an index...
 $table->char('postal_code', 10)->unique(false)->change();
 
@@ -1248,10 +974,10 @@ Renaming Columns
 To rename a column, you may use the renameColumn method provided by the schema builder:
 
 Schema::table('users', function (Blueprint $table) {
-    $table->renameColumn('from', 'to');
+$table->renameColumn('from', 'to');
 });
 
-*Dropping Columns*:- To drop a column, you may use the dropColumn method on the schema builder:
+_Dropping Columns_:- To drop a column, you may use the dropColumn method on the schema builder:
 
 ```php
 Schema::table('users', function (Blueprint $table) {
@@ -1276,15 +1002,14 @@ $table->dropSoftDeletesTz(); - Alias of dropSoftDeletes() method.
 $table->dropTimestamps(); - Drop the created_at and updated_at columns.
 $table->dropTimestampsTz(); - Alias of dropTimestamps() method.
 
-
 **Indexes**
 
-*Creating Indexes*:- The Laravel schema builder supports several types of indexes. The following example creates a new email column and specifies that its values should be unique. To create the index, we can chain the unique method onto the column definition:
+_Creating Indexes_:- The Laravel schema builder supports several types of indexes. The following example creates a new email column and specifies that its values should be unique. To create the index, we can chain the unique method onto the column definition:
 
 ```php
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
- 
+
 Schema::table('users', function (Blueprint $table) {
     $table->string('email')->unique();
 });
@@ -1295,6 +1020,7 @@ Alternatively, you may create the index after defining the column. To do so, you
 ```php
 $table->unique('email');
 ```
+
 You may even pass an array of columns to an index method to create a compound (or composite) index:
 
 $table->index(['account_id', 'created_at']);
@@ -1303,12 +1029,12 @@ When creating an index, Laravel will automatically generate an index name based 
 
 $table->unique('email', 'unique_email');
 
-*Available Index Types*:-  Laravel's schema builder blueprint class provides methods for creating each type of index supported by Laravel. Each index method accepts an optional second argument to specify the name of the index. If omitted, the name will be derived from the names of the table and column(s) used for the index, as well as the index type. Each of the available index methods is described in the table below:
+_Available Index Types_:- Laravel's schema builder blueprint class provides methods for creating each type of index supported by Laravel. Each index method accepts an optional second argument to specify the name of the index. If omitted, the name will be derived from the names of the table and column(s) used for the index, as well as the index type. Each of the available index methods is described in the table below:
 
 $table->primary('id'); - Adds a primary key.
 $table->primary(['id', 'parent_id']); - Adds composite keys.
 $table->unique('email'); - Adds a unique index.
-$table->index('state');	 - Adds an index.
+$table->index('state'); - Adds an index.
 $table->fullText('body'); - Adds a full text index (MariaDB / MySQL / PostgreSQL).
 $table->fullText('body')->language('english'); - Adds a full text index of the specified language (PostgreSQL).
 $table->spatialIndex('location'); - Adds a spatial index (except SQLite).
@@ -1328,16 +1054,16 @@ $table->renameIndex('from', 'to')
 Dropping Indexes
 To drop an index, you must specify the index's name. By default, Laravel automatically assigns an index name based on the table name, the name of the indexed column, and the index type. Here are some examples:
 
-Command	Description
+Command Description
 $table->dropPrimary('users_id_primary');	Drop a primary key from the "users" table.
-$table->dropUnique('users_email_unique');	Drop a unique index from the "users" table.
+$table->dropUnique('users_email_unique'); Drop a unique index from the "users" table.
 $table->dropIndex('geo_state_index');	Drop a basic index from the "geo" table.
-$table->dropFullText('posts_body_fulltext');	Drop a full text index from the "posts" table.
-$table->dropSpatialIndex('geo_location_spatialindex');	Drop a spatial index from the "geo" table (except SQLite).
+$table->dropFullText('posts_body_fulltext'); Drop a full text index from the "posts" table.
+$table->dropSpatialIndex('geo_location_spatialindex'); Drop a spatial index from the "geo" table (except SQLite).
 If you pass an array of columns into a method that drops indexes, the conventional index name will be generated based on the table name, columns, and index type:
 
 Schema::table('geo', function (Blueprint $table) {
-    $table->dropIndex(['state']); // Drops index 'geo_state_index'
+$table->dropIndex(['state']); // Drops index 'geo_state_index'
 });
 
 Foreign Key Constraints
@@ -1345,53 +1071,54 @@ Laravel also provides support for creating foreign key constraints, which are us
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
- 
+
 Schema::table('posts', function (Blueprint $table) {
-    $table->unsignedBigInteger('user_id');
- 
+$table->unsignedBigInteger('user_id');
+
     $table->foreign('user_id')->references('id')->on('users');
+
 });
 
 Since this syntax is rather verbose, Laravel provides additional, terser methods that use conventions to provide a better developer experience. When using the foreignId method to create your column, the example above can be rewritten like so:
 
 Schema::table('posts', function (Blueprint $table) {
-    $table->foreignId('user_id')->constrained();
+$table->foreignId('user_id')->constrained();
 });
 
 The foreignId method creates an UNSIGNED BIGINT equivalent column, while the constrained method will use conventions to determine the table and column being referenced. If your table name does not match Laravel's conventions, you may manually provide it to the constrained method. In addition, the name that should be assigned to the generated index may be specified as well:
 
 Schema::table('posts', function (Blueprint $table) {
-    $table->foreignId('user_id')->constrained(
-        table: 'users', indexName: 'posts_user_id'
-    );
+$table->foreignId('user_id')->constrained(
+table: 'users', indexName: 'posts_user_id'
+);
 });
 
 You may also specify the desired action for the "on delete" and "on update" properties of the constraint:
 
 $table->foreignId('user_id')
-    ->constrained()
-    ->onUpdate('cascade')
-    ->onDelete('cascade');
+->constrained()
+->onUpdate('cascade')
+->onDelete('cascade');
 
 An alternative, expressive syntax is also provided for these actions:
 
-Method	Description
+Method Description
 $table->cascadeOnUpdate();	Updates should cascade.
-$table->restrictOnUpdate();	Updates should be restricted.
+$table->restrictOnUpdate(); Updates should be restricted.
 $table->nullOnUpdate();	Updates should set the foreign key value to null.
-$table->noActionOnUpdate();	No action on updates.
+$table->noActionOnUpdate(); No action on updates.
 $table->cascadeOnDelete();	Deletes should cascade.
-$table->restrictOnDelete();	Deletes should be restricted.
+$table->restrictOnDelete(); Deletes should be restricted.
 $table->nullOnDelete();	Deletes should set the foreign key value to null.
-$table->noActionOnDelete();	Prevents deletes if child records exist.
+$table->noActionOnDelete(); Prevents deletes if child records exist.
 Any additional column modifiers must be called before the constrained method:
 
 $table->foreignId('user_id')
-    ->nullable()
-    ->constrained();
+->nullable()
+->constrained();
 
 Dropping Foreign Keys
-To drop a foreign key, you may use the dropForeign method, passing the name of the foreign key constraint to be deleted as an argument. Foreign key constraints use the same naming convention as indexes. In other words, the foreign key constraint name is based on the name of the table and the columns in the constraint, followed by a "_foreign" suffix:
+To drop a foreign key, you may use the dropForeign method, passing the name of the foreign key constraint to be deleted as an argument. Foreign key constraints use the same naming convention as indexes. In other words, the foreign key constraint name is based on the name of the table and the columns in the constraint, followed by a "\_foreign" suffix:
 
 $table->dropForeign('posts_user_id_foreign');
 
@@ -1403,11 +1130,11 @@ Toggling Foreign Key Constraints
 You may enable or disable foreign key constraints within your migrations by using the following methods:
 
 Schema::enableForeignKeyConstraints();
- 
+
 Schema::disableForeignKeyConstraints();
- 
+
 Schema::withoutForeignKeyConstraints(function () {
-    // Constraints disabled within this closure...
+// Constraints disabled within this closure...
 });
 
 SQLite disables foreign key constraints by default. When using SQLite, make sure to enable foreign key support in your database configuration before attempting to create them in your migrations.
@@ -1415,17 +1142,16 @@ SQLite disables foreign key constraints by default. When using SQLite, make sure
 Events
 For convenience, each migration operation will dispatch an event. All of the following events extend the base Illuminate\Database\Events\MigrationEvent class:
 
-Class	Description
-Illuminate\Database\Events\MigrationsStarted	A batch of migrations is about to be executed.
-Illuminate\Database\Events\MigrationsEnded	A batch of migrations has finished executing.
-Illuminate\Database\Events\MigrationStarted	A single migration is about to be executed.
-Illuminate\Database\Events\MigrationEnded	A single migration has finished executing.
-Illuminate\Database\Events\NoPendingMigrations	A migration command found no pending migrations.
-Illuminate\Database\Events\SchemaDumped	A database schema dump has completed.
-Illuminate\Database\Events\SchemaLoaded	An existing database schema dump has loaded.
+Class Description
+Illuminate\Database\Events\MigrationsStarted A batch of migrations is about to be executed.
+Illuminate\Database\Events\MigrationsEnded A batch of migrations has finished executing.
+Illuminate\Database\Events\MigrationStarted A single migration is about to be executed.
+Illuminate\Database\Events\MigrationEnded A single migration has finished executing.
+Illuminate\Database\Events\NoPendingMigrations A migration command found no pending migrations.
+Illuminate\Database\Events\SchemaDumped A database schema dump has completed.
+Illuminate\Database\Events\SchemaLoaded An existing database schema dump has loaded.
 
--------------
-
+---
 
 ## Seeding
 
