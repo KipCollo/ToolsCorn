@@ -74,6 +74,15 @@ Note that three keys have been added to the configuration array: read, write and
 
 You only need to place items in the read and write arrays if you wish to override the values from the main mysql array. So, in this case, 192.168.1.1 will be used as the host for the "read" connection, while 192.168.1.3 will be used for the "write" connection. The database credentials, prefix, character set, and all other options in the main mysql array will be shared across both connections. When multiple values exist in the host configuration array, a database host will be randomly chosen for each request.
 
+_Postgres_ -
+
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=bms_erp
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+
 `The sticky Option`:- The sticky option is an optional value that can be used to allow the immediate reading of records that have been written to the database during the current request cycle. If the sticky option is enabled and a "write" operation has been performed against the database during the current request cycle, any further "read" operations will use the "write" connection. This ensures that any data written during the request cycle can be immediately read back from the database during that same request. It is up to you to decide if this is the desired behavior for your application.
 
 `Running SQL Queries`:- Once you have configured your database connection, you may run queries using the DB facade. The DB facade provides methods for each type of query: select, update, insert, delete, and statement.
@@ -503,9 +512,9 @@ public function shouldRun(): bool
 }
 ```
 
-**Running Migrations**:- To run all of your outstanding migrations, execute the migrate Artisan command. If you would like to see which migrations have already run and which are still pending, you may use the migrate:status Artisan command:
-If you provide the --step option to the migrate command, the command will run each migration as its own batch, allowing you to roll back individual migrations later using the migrate:rollback command:
-If you would like to see the SQL statements that will be executed by the migrations without actually running them, you may provide the --pretend flag to the migrate command:
+**Running Migrations**:- To run all of your outstanding migrations, execute the migrate Artisan command. If you would like to see which migrations have already run and which are still pending, you may use the `migrate:status` Artisan command.
+If you provide the `--step` option to the migrate command, the command will run each migration as its own batch, allowing you to roll back individual migrations later using the `migrate:rollback` command.
+If you would like to see the SQL statements that will be executed by the migrations without actually running them, you may provide the `--pretend` flag to the migrate command:
 
 ```sh
 php artisan migrate
@@ -1055,85 +1064,92 @@ $table->dropFullText('posts_body_fulltext'); Drop a full text index from the "po
 $table->dropSpatialIndex('geo_location_spatialindex'); Drop a spatial index from the "geo" table (except SQLite).
 If you pass an array of columns into a method that drops indexes, the conventional index name will be generated based on the table name, columns, and index type:
 
+```php
 Schema::table('geo', function (Blueprint $table) {
 $table->dropIndex(['state']); // Drops index 'geo_state_index'
 });
+```
 
-Foreign Key Constraints
-Laravel also provides support for creating foreign key constraints, which are used to force referential integrity at the database level. For example, let's define a user_id column on the posts table that references the id column on a users table:
+_Foreign Key Constraints_ - Laravel also provides support for creating foreign key constraints, which are used to force referential integrity at the database level. For example, let's define a user_id column on the posts table that references the id column on a users table:
 
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
-
+```php
 Schema::table('posts', function (Blueprint $table) {
 $table->unsignedBigInteger('user_id');
-
     $table->foreign('user_id')->references('id')->on('users');
-
 });
+```
 
 Since this syntax is rather verbose, Laravel provides additional, terser methods that use conventions to provide a better developer experience. When using the foreignId method to create your column, the example above can be rewritten like so:
 
+```php
 Schema::table('posts', function (Blueprint $table) {
-$table->foreignId('user_id')->constrained();
+    $table->foreignId('user_id')->constrained();
 });
+```
 
 The foreignId method creates an UNSIGNED BIGINT equivalent column, while the constrained method will use conventions to determine the table and column being referenced. If your table name does not match Laravel's conventions, you may manually provide it to the constrained method. In addition, the name that should be assigned to the generated index may be specified as well:
 
+```php
 Schema::table('posts', function (Blueprint $table) {
-$table->foreignId('user_id')->constrained(
-table: 'users', indexName: 'posts_user_id'
-);
+    $table->foreignId('user_id')->constrained(
+        table: 'users', indexName: 'posts_user_id'
+    );
 });
+```
 
 You may also specify the desired action for the "on delete" and "on update" properties of the constraint:
 
+```php
 $table->foreignId('user_id')
-->constrained()
-->onUpdate('cascade')
-->onDelete('cascade');
+    ->constrained()
+    ->onUpdate('cascade')
+    ->onDelete('cascade');
+```
 
 An alternative, expressive syntax is also provided for these actions:
 
-Method Description
-$table->cascadeOnUpdate();	Updates should cascade.
-$table->restrictOnUpdate(); Updates should be restricted.
-$table->nullOnUpdate();	Updates should set the foreign key value to null.
-$table->noActionOnUpdate(); No action on updates.
-$table->cascadeOnDelete();	Deletes should cascade.
-$table->restrictOnDelete(); Deletes should be restricted.
-$table->nullOnDelete();	Deletes should set the foreign key value to null.
-$table->noActionOnDelete(); Prevents deletes if child records exist.
+- $table->cascadeOnUpdate(); Updates should cascade.
+- $table->restrictOnUpdate(); Updates should be restricted.
+- $table->nullOnUpdate(); Updates should set the foreign key value to null.
+- $table->noActionOnUpdate(); No action on updates.
+- $table->cascadeOnDelete(); Deletes should cascade.
+- $table->restrictOnDelete(); Deletes should be restricted.
+- $table->nullOnDelete(); Deletes should set the foreign key value to null.
+- $table->noActionOnDelete(); Prevents deletes if child records exist.
+
 Any additional column modifiers must be called before the constrained method:
 
+```php
 $table->foreignId('user_id')
-->nullable()
-->constrained();
+    ->nullable()
+    ->constrained();
+```
 
-Dropping Foreign Keys
-To drop a foreign key, you may use the dropForeign method, passing the name of the foreign key constraint to be deleted as an argument. Foreign key constraints use the same naming convention as indexes. In other words, the foreign key constraint name is based on the name of the table and the columns in the constraint, followed by a "\_foreign" suffix:
+`Dropping Foreign Keys` - To drop a foreign key, you may use the dropForeign method, passing the name of the foreign key constraint to be deleted as an argument. Foreign key constraints use the same naming convention as indexes. In other words, the foreign key constraint name is based on the name of the table and the columns in the constraint, followed by a "\_foreign" suffix:
 
+```php
 $table->dropForeign('posts_user_id_foreign');
+```
 
 Alternatively, you may pass an array containing the column name that holds the foreign key to the dropForeign method. The array will be converted to a foreign key constraint name using Laravel's constraint naming conventions:
 
+```php
 $table->dropForeign(['user_id']);
+```
 
-Toggling Foreign Key Constraints
-You may enable or disable foreign key constraints within your migrations by using the following methods:
+`Toggling Foreign Key Constraints` - You may enable or disable foreign key constraints within your migrations by using the following methods:
 
+```php
 Schema::enableForeignKeyConstraints();
-
 Schema::disableForeignKeyConstraints();
-
 Schema::withoutForeignKeyConstraints(function () {
 // Constraints disabled within this closure...
 });
+```
 
 SQLite disables foreign key constraints by default. When using SQLite, make sure to enable foreign key support in your database configuration before attempting to create them in your migrations.
 
-Events
-For convenience, each migration operation will dispatch an event. All of the following events extend the base Illuminate\Database\Events\MigrationEvent class:
+**Events** - For convenience, each migration operation will dispatch an event. All of the following events extend the base Illuminate\Database\Events\MigrationEvent class:
 
 Class Description
 Illuminate\Database\Events\MigrationsStarted A batch of migrations is about to be executed.
