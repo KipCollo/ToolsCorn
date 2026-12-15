@@ -21,9 +21,7 @@ class UserController extends Controller
 The service container will automatically inject the incoming request into the closure when it is executed:
 
 ```php
-Route::get('/', function (Request $request) {
-    // ...
-});
+Route::get('/', function (Request $request) {});
 ```
 
 `Dependency Injection and Route Parameters` - If your controller method is also expecting input from a route parameter you should list your route parameters after your other dependencies. For example, if your route is defined like so:
