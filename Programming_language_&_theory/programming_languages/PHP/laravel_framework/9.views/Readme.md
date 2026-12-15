@@ -1,11 +1,10 @@
 # Views
 
-It's not practical to return entire HTML documents strings directly from your routes and controllers. Thankfully, views provide a convenient way to place all of our HTML in separate files.
-Views separate your controller/application logic from your presentation logic and are stored in the resources/views directory. When using Laravel, view templates are usually written using the Blade templating language. A simple view might look something like this:
+It's not practical to return entire HTML documents strings directly from your routes and controllers.Views provide a convenient way to place all of our HTML in separate files.
+Views separate your controller/application logic from your presentation logic and are stored in the resources/views directory. When using Laravel, view templates are usually written using the Blade templating language.
 
 ```php
 <!-- View stored in resources/views/greeting.blade.php -->
- 
 <html>
     <body>
         <h1>Hello, {{ $name }}</h1>
@@ -21,20 +20,15 @@ Route::get('/', function () {
 });
 ```
 
+_Writing Views in React / Vue_ - Instead of writing frontend templates in PHP via Blade, you can write templates using React or Vue. Laravel makes use of Inertia, a library that makes it a cinch to tie your React/Vue/Sveltte frontend to your Laravel backend without the typical complexities of building an SPA.
 
-## Writing Views in React / Vue
-
-Instead of writing their frontend templates in PHP via Blade, many developers have begun to prefer to write their templates using React or Vue. Laravel makes this painless thanks to Inertia, a library that makes it a cinch to tie your React/Vue frontend to your Laravel backend without the typical complexities of building an SPA.
-Our Breeze and Jetstream starter kits give you a great starting point for your next Laravel application powered by Inertia. In addition, the Laravel Bootcamp provides a full demonstration of building a Laravel application powered by Inertia, including examples in Vue and React.
-
-`Creating and Rendering Views`:- You may create a view by placing a file with the .blade.php extension in your application's resources/views directory or by using the make:view Artisan command:
+**Creating and Rendering Views**:- You may create a view by placing a file with the .blade.php extension in your application's resources/views directory or by using the make:view Artisan command:
 
 ```sh
 php artisan make:view greeting
 ```
 
 The .blade.php extension informs the framework that the file contains a Blade template. Blade templates contain HTML as well as Blade directives that allow you to easily echo values, create "if" statements, iterate over data, and more.
-
 Once you have created a view, you may return it from one of your application's routes or controllers using the global view helper:
 
 ```php
@@ -46,55 +40,44 @@ Route::get('/', function () {
 Views may also be returned using the View facade:
 
 ```php
-use Illuminate\Support\Facades\View;
- 
 return View::make('greeting', ['name' => 'James']);
 ```
 
-As you can see, the first argument passed to the view helper corresponds to the name of the view file in the resources/views directory. The second argument is an array of data that should be made available to the view. In this case, we are passing the name variable, which is displayed in the view using Blade syntax.
-Nested View Directories
+The first argument passed to the view helper corresponds to the name of the view file in the resources/views directory. The second argument is an array of data that should be made available to the view.
 
-Views may also be nested within subdirectories of the resources/views directory. "Dot" notation may be used to reference nested views. For example, if your view is stored at resources/views/admin/profile.blade.php, you may return it from one of your application's routes / controllers like so:
-
-return view('admin.profile', $data);
-
-View directory names should not contain the . character.
-Creating the First Available View
-
-Using the View facade's first method, you may create the first view that exists in a given array of views. This may be useful if your application or package allows views to be customized or overwritten:
+_Nested View Directories_ - Views may also be nested within subdirectories of the resources/views directory. "Dot" notation may be used to reference nested views. For example, if your view is stored at resources/views/admin/profile.blade.php, you may return it from one of your application's routes / controllers like so:
 
 ```php
-use Illuminate\Support\Facades\View;
- 
+return view('admin.profile', $data);
+```
+
+View directory names should not contain the . character.
+
+_Creating the First Available View_ - Using the View facade's first method, you may create the first view that exists in a given array of views. This may be useful if your application or package allows views to be customized or overwritten:
+
+```php
 return View::first(['custom.admin', 'admin'], $data);
 ```
 
-Determining if a View Exists
-
-If you need to determine if a view exists, you may use the View facade. The exists method will return true if the view exists:
+_Determining if a View Exists_ - If you need to determine if a view exists, you may use the View facade. The exists method will return true if the view exists:
 
 ```php
-use Illuminate\Support\Facades\View;
- 
-if (View::exists('admin.profile')) {
-    // ...
-}
+if (View::exists('admin.profile')) {}
 ```
 
-Passing Data to Views
+**Passing Data to Views** - You may pass an array of data to views to make that data available to the view:
 
-As you saw in the previous examples, you may pass an array of data to views to make that data available to the view:
-
+```php
 return view('greetings', ['name' => 'Victoria']);
+```
 
 When passing information in this manner, the data should be an array with key / value pairs. After providing data to a view, you can then access each value within your view using the data's keys, such as <?php echo $name; ?>.
-
 As an alternative to passing a complete array of data to the view helper function, you may use the with method to add individual pieces of data to the view. The with method returns an instance of the view object so that you can continue chaining methods before returning the view:
 
 ```php
 return view('greeting')
-            ->with('name', 'Victoria')
-            ->with('occupation', 'Astronaut');
+    ->with('name', 'Victoria')
+    ->with('occupation', 'Astronaut');
 ```
 
 Sharing Data With All Views
@@ -103,11 +86,11 @@ Occasionally, you may need to share data with all views that are rendered by you
 
 ```php
 <?php
- 
+
 namespace App\Providers;
- 
+
 use Illuminate\Support\Facades\View;
- 
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -117,7 +100,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // ...
     }
- 
+
     /**
      * Bootstrap any application services.
      */
@@ -138,14 +121,14 @@ We'll use the View facade's composer method to register the view composer. Larav
 
 ```php
 <?php
- 
+
 namespace App\Providers;
- 
+
 use App\View\Composers\ProfileComposer;
 use Illuminate\Support\Facades;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View;
- 
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -155,7 +138,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // ...
     }
- 
+
     /**
      * Bootstrap any application services.
      */
@@ -163,12 +146,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // Using class based composers...
         Facades\View::composer('profile', ProfileComposer::class);
- 
+
         // Using closure based composers...
         Facades\View::composer('welcome', function (View $view) {
             // ...
         });
- 
+
         Facades\View::composer('dashboard', function (View $view) {
             // ...
         });
@@ -180,12 +163,12 @@ Now that we have registered the composer, the compose method of the App\View\Com
 
 ```php
 <?php
- 
+
 namespace App\View\Composers;
- 
+
 use App\Repositories\UserRepository;
 use Illuminate\View\View;
- 
+
 class ProfileComposer
 {
     /**
@@ -194,7 +177,7 @@ class ProfileComposer
     public function __construct(
         protected UserRepository $users,
     ) {}
- 
+
     /**
      * Bind data to the view.
      */
@@ -213,19 +196,19 @@ You may attach a view composer to multiple views at once by passing an array of 
 ```php
 use App\Views\Composers\MultiComposer;
 use Illuminate\Support\Facades\View;
- 
+
 View::composer(
     ['profile', 'dashboard'],
     MultiComposer::class
 );
 ```
 
-The composer method also accepts the * character as a wildcard, allowing you to attach a composer to all views:
+The composer method also accepts the \* character as a wildcard, allowing you to attach a composer to all views:
 
 ```php
 use Illuminate\Support\Facades;
 use Illuminate\View\View;
- 
+
 Facades\View::composer('*', function (View $view) {
     // ...
 });
@@ -238,7 +221,7 @@ View "creators" are very similar to view composers; however, they are executed i
 ```php
 use App\View\Creators\ProfileCreator;
 use Illuminate\Support\Facades\View;
- 
+
 View::creator('profile', ProfileCreator::class);
 ```
 
@@ -257,16 +240,15 @@ php artisan view:clear
 ads via Carbon
 Design and Development tips in your inbox. Every weekday.
 ads via Carbon
-Laravel 
+Laravel
 
-
------------
+---
 
 ## Blade
 
 Blade is the simple, yet powerful templating engine that is included with Laravel. Unlike some PHP templating engines, Blade does not restrict you from using plain PHP code in your templates. In fact, all Blade templates are compiled into plain PHP code and cached until they are modified, meaning Blade adds essentially zero overhead to your application. Blade template files use the .blade.php file extension and are typically stored in the resources/views directory.
 
-Blade is Laravel’s templating engine that allows developers to write clean,reusable, and dynamic HTML templates.The view files that end with *.blade.php* are Blade templates.Blade is a server-side templating language.In its basic form it’s HTML.It provides an easy way to manage views while keeping logic minimal.
+Blade is Laravel’s templating engine that allows developers to write clean,reusable, and dynamic HTML templates.The view files that end with _.blade.php_ are Blade templates.Blade is a server-side templating language.In its basic form it’s HTML.It provides an easy way to manage views while keeping logic minimal.
 You can do lots of interesting stuff in Blade templates: insert data, add conditionals, do loops, display something if the user is authenticated or not, or show different information depending on the environment variables (e.g. if it’s in production or development), and much more.
 
 Blade views may be returned from routes or controllers using the global view helper.Data may be passed to the Blade view using the view helper's second argument:
@@ -307,7 +289,6 @@ You can comment using {{-- --}} :
 
 **Supercharging Blade With Livewire**:- Livewire allows you to write Blade components that are augmented with dynamic functionality that would typically only be possible via frontend frameworks like React or Vue, providing a great approach to building modern, reactive frontends without the complexities, client-side rendering, or build steps of many JavaScript frameworks.
 
-
 **HTML Entity Encoding** - By default, Blade (and the Laravel e function) will double encode HTML entities. If you would like to disable double encoding, call the Blade::withoutDoubleEncoding method from the boot method of your AppServiceProvider:
 
 ```php
@@ -336,12 +317,12 @@ The @ symbol may also be used to escape Blade directives:
 ```php
 {{-- Blade template --}}
 @@if()
- 
+
 <!-- HTML output -->
 @if()
 ```
 
-*Rendering JSON*:- Sometimes you may pass an array to your view with the intention of rendering it as JSON in order to initialize a JavaScript variable. For example:
+_Rendering JSON_:- Sometimes you may pass an array to your view with the intention of rendering it as JSON in order to initialize a JavaScript variable. For example:
 
 ```php
 <script>
@@ -367,7 +348,7 @@ The latest versions of the Laravel application skeleton include a Js facade, whi
 
 You should only use the Js::from method to render existing variables as JSON. The Blade templating is based on regular expressions and attempts to pass a complex expression to the directive may cause unexpected failures.
 
-*The @verbatim Directive* - If you are displaying JavaScript variables in a large portion of your template, you may wrap the HTML in the @verbatim directive so that you do not have to prefix each Blade echo statement with an @ symbol:
+_The @verbatim Directive_ - If you are displaying JavaScript variables in a large portion of your template, you may wrap the HTML in the @verbatim directive so that you do not have to prefix each Blade echo statement with an @ symbol:
 
 ```php
 @verbatim
@@ -377,44 +358,64 @@ You should only use the Js::from method to render existing variables as JSON. Th
 @endverbatim
 ```
 
-
 **Blade Directives** - In addition to template inheritance and displaying data, Blade also provides convenient shortcuts for common PHP control structures, such as conditional statements and loops. These shortcuts provide a very clean, terse way of working with PHP control structures while also remaining familiar to their PHP counterparts.
 
+_If Statements_ - You may construct if statements using the @if, @elseif, @else, and @endif directives. These directives function identically to their PHP counterparts:
 
-`Switch Statements` - Switch statements can be constructed using the @switch, @case, @break, @default and @endswitch directives:
+```php
+@if (count($records) === 1)
+    I have one record!
+@elseif (count($records) > 1)
+    I have multiple records!
+@else
+    I don't have any records!
+@endif
+```
+
+For convenience, Blade also provides an `@unless` directive:
+
+```php
+@unless (Auth::check())
+    You are not signed in.
+@endunless
+```
+
+In addition to the conditional directives already discussed, the @isset and @empty directives may be used as convenient shortcuts for their respective PHP functions:
+
+_Switch Statements_ - Switch statements can be constructed using the @switch, @case, @break, @default and @endswitch directives:
 
 ```php
 @switch($i)
     @case(1)
         First case...
         @break
- 
+
     @case(2)
         Second case...
         @break
- 
+
     @default
         Default case...
 @endswitch
 ```
 
-*Loops* - In addition to conditional statements, Blade provides simple directives for working with PHP's loop structures. Again, each of these directives functions identically to their PHP counterparts:
+_Loops_ - In addition to conditional statements, Blade provides simple directives for working with PHP's loop structures. Again, each of these directives functions identically to their PHP counterparts:
 
 ```php
 @for ($i = 0; $i < 10; $i++)
     The current value is {{ $i }}
 @endfor
- 
+
 @foreach ($users as $user)
     <p>This is user {{ $user->id }}</p>
 @endforeach
- 
+
 @forelse ($users as $user)
     <li>{{ $user->name }}</li>
 @empty
     <p>No users</p>
 @endforelse
- 
+
 @while (true)
     <p>I'm looping forever.</p>
 @endwhile
@@ -429,9 +430,9 @@ When using loops you may also skip the current iteration or end the loop using t
     @if ($user->type == 1)
         @continue
     @endif
- 
+
     <li>{{ $user->name }}</li>
- 
+
     @if ($user->number == 5)
         @break
     @endif
@@ -443,9 +444,9 @@ You may also include the continuation or break condition within the directive de
 ```php
 @foreach ($users as $user)
     @continue($user->type == 1)
- 
+
     <li>{{ $user->name }}</li>
- 
+
     @break($user->number == 5)
 @endforeach
 ```
@@ -457,11 +458,11 @@ You may also include the continuation or break condition within the directive de
     @if ($loop->first)
         This is the first iteration.
     @endif
- 
+
     @if ($loop->last)
         This is the last iteration.
     @endif
- 
+
     <p>This is user {{ $user->id }}</p>
 @endforeach
 ```
@@ -480,33 +481,32 @@ If you are in a nested loop, you may access the parent loop's $loop variable via
 
 The $loop variable also contains a variety of other useful properties:
 
-- $loop->index 	The index of the current loop iteration (starts at 0).
-- $loop->iteration 	The current loop iteration (starts at 1).
-- $loop->remaining 	The iterations remaining in the loop.
-- $loop->count 	The total number of items in the array being iterated.
-- $loop->first 	Whether this is the first iteration through the loop.
-- $loop->last 	Whether this is the last iteration through the loop.
-- $loop->even 	Whether this is an even iteration through the loop.
-- $loop->odd 	Whether this is an odd iteration through the loop.
-- $loop->depth 	The nesting level of the current loop.
-- $loop->parent 	When in a nested loop, the parent's loop variable.
+- $loop->index The index of the current loop iteration (starts at 0).
+- $loop->iteration The current loop iteration (starts at 1).
+- $loop->remaining The iterations remaining in the loop.
+- $loop->count The total number of items in the array being iterated.
+- $loop->first Whether this is the first iteration through the loop.
+- $loop->last Whether this is the last iteration through the loop.
+- $loop->even Whether this is an even iteration through the loop.
+- $loop->odd Whether this is an odd iteration through the loop.
+- $loop->depth The nesting level of the current loop.
+- $loop->parent When in a nested loop, the parent's loop variable.
 
-
-*Conditional Classes & Styles* - The @class directive conditionally compiles a CSS class string. The directive accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list:
+_Conditional Classes & Styles_ - The @class directive conditionally compiles a CSS class string. The directive accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list:
 
 ```php
 @php
     $isActive = false;
     $hasError = true;
 @endphp
- 
+
 <span @class([
     'p-4',
     'font-bold' => $isActive,
     'text-gray-500' => ! $isActive,
     'bg-red' => $hasError,
 ])></span>
- 
+
 <span class="p-4 text-gray-500 bg-red"></span>
 ```
 
@@ -516,12 +516,12 @@ Likewise, the @style directive may be used to conditionally add inline CSS style
 @php
     $isActive = true;
 @endphp
- 
+
 <span @style([
     'background-color: red',
     'font-weight: bold' => $isActive,
 ])></span>
- 
+
 <span style="background-color: red; font-weight: bold;"></span>
 ```
 
@@ -669,7 +669,6 @@ Inside a loop a very convenient $loop variable is always available to tell us in
 @endswitch
 ```
 
-
 For convenience, Blade also provides an @unless directive:
 
 ```php
@@ -684,21 +683,19 @@ In addition to the conditional directives already discussed, the @isset and @emp
 @isset($records)
     // $records is defined and is not null...
 @endisset
- 
+
 @empty($records)
     // $records is "empty"...
 @endempty
 ```
 
-
-
-*Authentication Directives* - The @auth and @guest directives may be used to quickly determine if the current user is authenticated or is a guest:
+_Authentication Directives_ - The @auth and @guest directives may be used to quickly determine if the current user is authenticated or is a guest:
 
 ```php
 @auth
     // The user is authenticated...
 @endauth
- 
+
 @guest
     // The user is not authenticated...
 @endguest
@@ -710,14 +707,13 @@ If needed, you may specify the authentication guard that should be checked when 
 @auth('admin')
     // The user is authenticated...
 @endauth
- 
+
 @guest('admin')
     // The user is not authenticated...
 @endguest
 ```
 
-
-*Environment Directives* - You may check if the application is running in the production environment using the @production directive:
+_Environment Directives_ - You may check if the application is running in the production environment using the @production directive:
 
 ```php
 @production
@@ -731,21 +727,20 @@ Or, you may determine if the application is running in a specific environment us
 @env('staging')
     // The application is running in "staging"...
 @endenv
- 
+
 @env(['staging', 'production'])
     // The application is running in "staging" or "production"...
 @endenv
 ```
 
-
-*Section Directives* - You may determine if a template inheritance section has content using the @hasSection directive:
+_Section Directives_ - You may determine if a template inheritance section has content using the @hasSection directive:
 
 ```php
 @hasSection('navigation')
     <div class="pull-right">
         @yield('navigation')
     </div>
- 
+
     <div class="clearfix"></div>
 @endif
 ```
@@ -765,13 +760,11 @@ Session Directives
 The @session directive may be used to determine if a session value exists. If the session value exists, the template contents within the @session and @endsession directives will be evaluated. Within the @session directive's contents, you may echo the $value variable to display the session value:
 
 @session('status')
-    <div class="p-4 bg-green-100">
-        {{ $value }}
-    </div>
+
+<div class="p-4 bg-green-100">
+{{ $value }}
+</div>
 @endsession
-
-
-
 
 **Including Subviews** - While you're free to use the `@include directive`, Blade components provide similar functionality and offer several benefits over the @include directive such as data and attribute binding.
 Blade's @include directive allows you to include a Blade view from within another view. All variables that are available to the parent view will be made available to the included view:
@@ -779,7 +772,7 @@ Blade's @include directive allows you to include a Blade view from within anothe
 ```php
 <div>
     @include('shared.errors')
- 
+
     <form>
         <!-- Form Contents -->
     </form>
@@ -811,12 +804,13 @@ To include the first view that exists from a given array of views, you may use t
 @includeFirst(['custom.admin', 'admin'], ['status' => 'complete'])
 ```
 
-You should avoid using the __DIR__ and __FILE__ constants in your Blade views, since they will refer to the location of the cached, compiled view.
-
+You should avoid using the **DIR** and **FILE** constants in your Blade views, since they will refer to the location of the cached, compiled view.
 
 **Rendering Views for Collections** - You may combine loops and includes into one line with Blade's @each directive:
 
+```php
 @each('view.name', $jobs, 'job')
+```
 
 The @each directive's first argument is the view to render for each element in the array or collection. The second argument is the array or collection you wish to iterate over, while the third argument is the variable name that will be assigned to the current iteration within the view. So, for example, if you are iterating over an array of jobs, typically you will want to access each job as a job variable within the view. The array key for the current iteration will be available as the key variable within the view.
 
@@ -826,7 +820,7 @@ You may also pass a fourth argument to the @each directive. This argument determ
 
 Views rendered via @each do not inherit the variables from the parent view. If the child view requires these variables, you should use the @foreach and @include directives instead.
 
-*The @once Directive* - The @once directive allows you to define a portion of the template that will only be evaluated once per rendering cycle. This may be useful for pushing a given piece of JavaScript into the page's header using stacks. For example, if you are rendering a given component within a loop, you may wish to only push the JavaScript to the header the first time the component is rendered:
+_The @once Directive_ - The @once directive allows you to define a portion of the template that will only be evaluated once per rendering cycle. This may be useful for pushing a given piece of JavaScript into the page's header using stacks. For example, if you are rendering a given component within a loop, you may wish to only push the JavaScript to the header the first time the component is rendered:
 
 ```php
 @once
@@ -848,32 +842,36 @@ Since the @once directive is often used in conjunction with the @push or @prepen
 @endPushOnce
 ```
 
-
 Raw PHP - In some situations, it's useful to embed PHP code into your views. You can use the Blade @php directive to execute a block of plain PHP within your template:
 
+```php
 @php
-    $counter = 1;
+$counter = 1;
 @endphp
+```
 
 Or, if you only need to use PHP to import a class, you may use the @use directive:
 
+```php
 @use('App\Models\Flight')
+```
 
 A second argument may be provided to the @use directive to alias the imported class:
 
+```php
 @use('App\Models\Flight', 'FlightModel')
+```
 
 Comments
 
 Blade also allows you to define comments in your views. However, unlike HTML comments, Blade comments are not included in the HTML returned by your application:
 
+```php
 {{-- This comment will not be present in the rendered HTML --}}
-
-
+```
 
 **Components**:- Components and slots provide similar benefits to sections, layouts, and includes; however, some may find the mental model of components and slots easier to understand. There are two approaches to writing components: class based components and anonymous components.
-
-To create a class based component, you may use the make:component Artisan command. To illustrate how to use components, we will create a simple Alert component. The make:component command will place the component in the app/View/Components directory:
+To create a class based component, you may use the make:component Artisan command. The make:component command will place the component in the app/View/Components directory:
 
 ```sh
 php artisan make:component Alert
@@ -888,7 +886,6 @@ php artisan make:component Forms/Input
 ```
 
 The command above will create an Input component in the app/View/Components/Forms directory and the view will be placed in the resources/views/components/forms directory.
-
 If you would like to create an anonymous component (a component with only a Blade template and no class), you may use the --view flag when invoking the make:component command:
 
 ```sh
@@ -897,16 +894,10 @@ php artisan make:component forms.input --view
 
 The command above will create a Blade file at resources/views/components/forms/input.blade.php which can be rendered as a component via <x-forms.input />.
 
-
-*Manually Registering Package Components*:- When writing components for your own application, components are automatically discovered within the app/View/Components directory and resources/views/components directory.
+_Manually Registering Package Components_:- When writing components for your own application, components are automatically discovered within the app/View/Components directory and resources/views/components directory.
 However, if you are building a package that utilizes Blade components, you will need to manually register your component class and its HTML tag alias. You should typically register your components in the boot method of your package's service provider:
 
 ```php
-use Illuminate\Support\Facades\Blade;
- 
-/**
- * Bootstrap your package's services.
- */
 public function boot(): void
 {
     Blade::component('package-alert', Alert::class);
@@ -915,29 +906,29 @@ public function boot(): void
 
 Once your component has been registered, it may be rendered using its tag alias:
 
+```php
 <x-package-alert/>
+```
 
 Alternatively, you may use the componentNamespace method to autoload component classes by convention. For example, a Nightshade package might have Calendar and ColorPicker components that reside within the Package\Views\Components namespace:
 
-use Illuminate\Support\Facades\Blade;
- 
-/**
- * Bootstrap your package's services.
- */
+```php
 public function boot(): void
 {
     Blade::componentNamespace('Nightshade\\Views\\Components', 'nightshade');
 }
+```
 
 This will allow the usage of package components by their vendor namespace using the package-name:: syntax:
 
+```php
 <x-nightshade::calendar />
 <x-nightshade::color-picker />
+```
 
 Blade will automatically detect the class that's linked to this component by pascal-casing the component name. Subdirectories are also supported using "dot" notation.
 
-
-*Rendering Components*:- To display a component, you may use a Blade component tag within one of your Blade templates. Blade component tags start with the string x- followed by the kebab case name of the component class:
+_Rendering Components_:- To display a component, you may use a Blade component tag within one of your Blade templates. Blade component tags start with the string x- followed by the kebab case name of the component class:
 
 ```php
 <x-alert/>
@@ -946,18 +937,13 @@ Blade will automatically detect the class that's linked to this component by pas
 
 If the component class is nested deeper within the app/View/Components directory, you may use the . character to indicate directory nesting. For example, if we assume a component is located at app/View/Components/Inputs/Button.php, we may render it like so:
 
-````php
+```php
 <x-inputs.button/>
-````
+```
 
 If you would like to conditionally render your component, you may define a shouldRender method on your component class. If the shouldRender method returns false the component will not be rendered:
 
 ```php
-use Illuminate\Support\Str;
- 
-/**
- * Whether the component should be rendered
- */
 public function shouldRender(): bool
 {
     return Str::length($this->message) > 0;
@@ -1328,7 +1314,7 @@ You may define the content of the named slot using the x-slot tag. Any content n
 <x-alert>
     <x-slot:title> Server Error </x-slot:title>
     <x-slot:heading>Contact page</x-slot:heading>
- 
+
     <strong>Whoops!</strong> Something went wrong!
 </x-alert>
 ```
@@ -1337,7 +1323,7 @@ You may invoke a slot's isEmpty method to determine if the slot contains content
 
 ```php
 <span class="alert-title">{{ $title }}</span>
- 
+
 <div class="alert alert-danger">
     @if ($slot->isEmpty())
         This is default content if the slot is empty.
@@ -1362,7 +1348,7 @@ Additionally, the hasActualContent method may be used to determine if the slot c
     <x-slot:title>
         {{ $component->formatAlert('Server Error') }}
     </x-slot>
- 
+
     <strong>Whoops!</strong> Something went wrong!
 </x-alert>
 ```
@@ -1374,9 +1360,9 @@ Additionally, the hasActualContent method may be used to determine if the slot c
     <x-slot:heading class="font-bold">
         Heading
     </x-slot>
- 
+
     Content
- 
+
     <x-slot:footer class="text-sm">
         Footer
     </x-slot>
@@ -1390,14 +1376,14 @@ To interact with slot attributes, you may access the attributes property of the 
     'heading',
     'footer',
 ])
- 
+
 <div {{ $attributes->class(['border']) }}>
     <h1 {{ $heading->attributes->class(['text-lg']) }}>
         {{ $heading }}
     </h1>
- 
+
     {{ $slot }}
- 
+
     <footer {{ $footer->attributes->class(['text-gray-700']) }}>
         {{ $footer }}
     </footer>
@@ -1408,17 +1394,18 @@ Inline Component Views
 
 For very small components, it may feel cumbersome to manage both the component class and the component's view template. For this reason, you may return the component's markup directly from the render method:
 
-/**
- * Get the view / contents that represent the component.
- */
-public function render(): string
-{
-    return <<<'blade'
-        <div class="alert alert-danger">
-            {{ $slot }}
-        </div>
-    blade;
-}
+/\*\*
+
+- Get the view / contents that represent the component.
+  \*/
+  public function render(): string
+  {
+  return <<<'blade'
+  <div class="alert alert-danger">
+  {{ $slot }}
+  </div>
+  blade;
+  }
 
 Generating Inline View Components
 
@@ -1431,7 +1418,7 @@ Dynamic Components
 Sometimes you may need to render a component but not know which component should be rendered until runtime. In this situation, you may use Laravel's built-in dynamic-component component to render the component based on a runtime value or variable:
 
 // $componentName = "secondary-button";
- 
+
 <x-dynamic-component :component="$componentName" class="mt-4" />
 
 Manually Registering Components
@@ -1444,14 +1431,15 @@ However, if you are building a package that utilizes Blade components or placing
 
 use Illuminate\Support\Facades\Blade;
 use VendorPackage\View\Components\AlertComponent;
- 
-/**
- * Bootstrap your package's services.
- */
-public function boot(): void
-{
-    Blade::component('package-alert', AlertComponent::class);
-}
+
+/\*\*
+
+- Bootstrap your package's services.
+  \*/
+  public function boot(): void
+  {
+  Blade::component('package-alert', AlertComponent::class);
+  }
 
 Once your component has been registered, it may be rendered using its tag alias:
 
@@ -1462,14 +1450,15 @@ Autoloading Package Components
 Alternatively, you may use the componentNamespace method to autoload component classes by convention. For example, a Nightshade package might have Calendar and ColorPicker components that reside within the Package\Views\Components namespace:
 
 use Illuminate\Support\Facades\Blade;
- 
-/**
- * Bootstrap your package's services.
- */
-public function boot(): void
-{
-    Blade::componentNamespace('Nightshade\\Views\\Components', 'nightshade');
-}
+
+/\*\*
+
+- Bootstrap your package's services.
+  \*/
+  public function boot(): void
+  {
+  Blade::componentNamespace('Nightshade\\Views\\Components', 'nightshade');
+  }
 
 This will allow the usage of package components by their vendor namespace using the package-name:: syntax:
 
@@ -1509,13 +1498,13 @@ Thankfully, Blade allows you to place a file matching the component's directory 
 /resources/views/components/accordion/accordion.blade.php
 /resources/views/components/accordion/item.blade.php
 
-*Data Properties / Attributes*:- Since anonymous components do not have any associated class, you may wonder how you may differentiate which data should be passed to the component as variables and which attributes should be placed in the component's attribute bag.
+_Data Properties / Attributes_:- Since anonymous components do not have any associated class, you may wonder how you may differentiate which data should be passed to the component as variables and which attributes should be placed in the component's attribute bag.
 You may specify which attributes should be considered data variables using the @props directive at the top of your component's Blade template. All other attributes on the component will be available via the component's attribute bag. If you wish to give a data variable a default value, you may specify the variable's name as the array key and the default value as the array value:
 
 ```php
 <!-- /resources/views/components/alert.blade.php -->
 @props(['type' => 'info', 'message'])
- 
+
 <div {{ $attributes->merge(['class' => 'alert alert-'.$type]) }}>
     {{ $message }}
 </div>
@@ -1543,7 +1532,7 @@ The <x-menu> component may have an implementation like the following:
 ```php
 <!-- /resources/views/components/menu/index.blade.php -->
 @props(['color' => 'gray'])
- 
+
 <ul {{ $attributes->merge(['class' => 'bg-'.$color.'-200']) }}>
     {{ $slot }}
 </ul>
@@ -1554,7 +1543,7 @@ Because the color prop was only passed into the parent (<x-menu>), it won't be a
 ```php
 <!-- /resources/views/components/menu/item.blade.php -->
 @aware(['color' => 'gray'])
- 
+
 <li {{ $attributes->merge(['class' => 'text-'.$color.'-800']) }}>
     {{ $slot }}
 </li>
@@ -1567,13 +1556,14 @@ As previously discussed, anonymous components are typically defined by placing a
 
 The anonymousComponentPath method accepts the "path" to the anonymous component location as its first argument and an optional "namespace" that components should be placed under as its second argument. Typically, this method should be called from the boot method of one of your application's service providers:
 
-/**
- * Bootstrap any application services.
- */
-public function boot(): void
-{
-    Blade::anonymousComponentPath(__DIR__.'/../components');
-}
+/\*\*
+
+- Bootstrap any application services.
+  \*/
+  public function boot(): void
+  {
+  Blade::anonymousComponentPath(**DIR**.'/../components');
+  }
 
 When component paths are registered without a specified prefix as in the example above, they may be rendered in your Blade components without a corresponding prefix as well. For example, if a panel.blade.php component exists in the path registered above, it may be rendered like so:
 
@@ -1581,13 +1571,11 @@ When component paths are registered without a specified prefix as in the example
 
 Prefix "namespaces" may be provided as the second argument to the anonymousComponentPath method:
 
-Blade::anonymousComponentPath(__DIR__.'/../components', 'dashboard');
+Blade::anonymousComponentPath(**DIR**.'/../components', 'dashboard');
 
 When a prefix is provided, components within that "namespace" may be rendered by prefixing to the component's namespace to the component name when the component is rendered:
 
 <x-dashboard::panel />
-
-
 
 `Layouts Using Components`:- Most web applications maintain the same general layout across various pages. It would be incredibly cumbersome and hard to maintain our application if we had to repeat the entire layout HTML in every view we create. Thankfully, it's convenient to define this layout as a single Blade component and then use it throughout our application.
 
@@ -1626,7 +1614,7 @@ Remember, content that is injected into a component will be supplied to the defa
     <x-slot:title>
         Custom Title
     </x-slot:title>
- 
+
     @foreach ($tasks as $task)
         <div>{{ $task }}</div>
     @endforeach
@@ -1643,13 +1631,12 @@ Route::get('/tasks', function () {
 ```
 
 - Laravel tries to resolve <x-layout> in one of these ways:
-    1. Looks for a Blade file at:- resources/views/components/layout.blade.php
-    2. Looks for a PHP class component named App\View\Components\Layout
+  1. Looks for a Blade file at:- resources/views/components/layout.blade.php
+  2. Looks for a PHP class component named App\View\Components\Layout
 
+**Layouts Using Template Inheritance** -
 
-**Layouts Using Template Inheritance** - 
-
-*Defining a Layout* - Layouts may also be created via "template inheritance". This was the primary way of building applications prior to the introduction of components.
+_Defining a Layout_ - Layouts may also be created via "template inheritance". This was the primary way of building applications prior to the introduction of components.
 To get started, let's take a look at a simple example. First, we will examine a page layout. Since most web applications maintain the same general layout across various pages, it's convenient to define this layout as a single Blade view:
 
 ```php
@@ -1662,7 +1649,7 @@ To get started, let's take a look at a simple example. First, we will examine a 
         @section('sidebar')
             This is the master sidebar.
         @show
- 
+
         <div class="container">
             @yield('content')
         </div>
@@ -1674,7 +1661,7 @@ As you can see, this file contains typical HTML mark-up. However, take note of t
 
 Now that we have defined a layout for our application, let's define a child page that inherits the layout.
 
-*Extending a Layout* - When defining a child view, use the @extends Blade directive to specify which layout the child view should "inherit". Views which extend a Blade layout may inject content into the layout's sections using @section directives. Remember, as seen in the example above, the contents of these sections will be displayed in the layout using @yield:
+_Extending a Layout_ - When defining a child view, use the @extends Blade directive to specify which layout the child view should "inherit". Views which extend a Blade layout may inject content into the layout's sections using @section directives. Remember, as seen in the example above, the contents of these sections will be displayed in the layout using @yield:
 
 ```php
 <!-- resources/views/child.blade.php -->
@@ -1682,10 +1669,10 @@ Now that we have defined a layout for our application, let's define a child page
 @section('title', 'Page Title')
 @section('sidebar')
     @parent
- 
+
     <p>This is appended to the master sidebar.</p>
 @endsection
- 
+
 @section('content')
     <p>This is my body content.</p>
 @endsection
@@ -1701,11 +1688,9 @@ The @yield directive also accepts a default value as its second parameter. This 
 @yield('content', 'Default content')
 ```
 
-
-
 **Forms**
 
-*CSRF Field* - Anytime you define an HTML form in your application, you should include a hidden CSRF token field in the form so that the CSRF protection middleware can validate the request. You may use the @csrf Blade directive to generate the token field:
+_CSRF Field_ - Anytime you define an HTML form in your application, you should include a hidden CSRF token field in the form so that the CSRF protection middleware can validate the request. You may use the @csrf Blade directive to generate the token field:
 
 ```php
 <form method="POST" action="/profile">
@@ -1714,29 +1699,29 @@ The @yield directive also accepts a default value as its second parameter. This 
 </form>
 ```
 
-`Method Field`:- Since HTML forms can't make PUT, PATCH, or DELETE requests, you will need to add a hidden _method field to spoof these HTTP verbs. The @method Blade directive can create this field for you:
+`Method Field`:- Since HTML forms can't make PUT, PATCH, or DELETE requests, you will need to add a hidden \_method field to spoof these HTTP verbs. The @method Blade directive can create this field for you:
 
 ```php
 <form action="/foo/bar" method="POST">
     @method('PUT')
- 
+
     ...
 </form>
 ```
 
-`Validation Errors`:-  The @error directive may be used to quickly check if validation error messages exist for a given attribute. Within an @error directive, you may echo the $message variable to display the error message:
+`Validation Errors`:- The @error directive may be used to quickly check if validation error messages exist for a given attribute. Within an @error directive, you may echo the $message variable to display the error message:
 
 ```php
 <!-- /resources/views/post/create.blade.php -->
- 
+
 <label for="title">Post Title</label>
- 
+
 <input
     id="title"
     type="text"
     class="@error('title') is-invalid @enderror"
 />
- 
+
 @error('title')
     <div class="alert alert-danger">{{ $message }}</div>
 @enderror
@@ -1745,9 +1730,9 @@ The @yield directive also accepts a default value as its second parameter. This 
 Since the @error directive compiles to an "if" statement, you may use the @else directive to render content when there is not an error for an attribute:
 
 <!-- /resources/views/auth.blade.php -->
- 
+
 <label for="email">Email address</label>
- 
+
 <input
     id="email"
     type="email"
@@ -1757,17 +1742,18 @@ Since the @error directive compiles to an "if" statement, you may use the @else 
 You may pass the name of a specific error bag as the second parameter to the @error directive to retrieve validation error messages on pages containing multiple forms:
 
 <!-- /resources/views/auth.blade.php -->
- 
+
 <label for="email">Email address</label>
- 
+
 <input
     id="email"
     type="email"
     class="@error('email', 'login') is-invalid @enderror"
 />
- 
+
 @error('email', 'login')
-    <div class="alert alert-danger">{{ $message }}</div>
+
+<div class="alert alert-danger">{{ $message }}</div>
 @enderror
 
 Stacks
@@ -1775,13 +1761,17 @@ Stacks
 Blade allows you to push to named stacks which can be rendered somewhere else in another view or layout. This can be particularly useful for specifying any JavaScript libraries required by your child views:
 
 @push('scripts')
-    <script src="/example.js"></script>
+
+<script src="/example.js"></script>
+
 @endpush
 
 If you would like to @push content if a given boolean expression evaluates to true, you may use the @pushIf directive:
 
 @pushIf($shouldPush, 'scripts')
-    <script src="/example.js"></script>
+
+<script src="/example.js"></script>
+
 @endPushIf
 
 You may push to a stack as many times as needed. To render the complete stack contents, pass the name of the stack to the @stack directive:
@@ -1795,13 +1785,13 @@ You may push to a stack as many times as needed. To render the complete stack co
 If you would like to prepend content onto the beginning of a stack, you should use the @prepend directive:
 
 @push('scripts')
-    This will be second...
+This will be second...
 @endpush
- 
+
 // Later...
- 
+
 @prepend('scripts')
-    This will be first...
+This will be first...
 @endprepend
 
 Service Injection
@@ -1809,7 +1799,7 @@ Service Injection
 The @inject directive may be used to retrieve a service from the Laravel service container. The first argument passed to @inject is the name of the variable the service will be placed into, while the second argument is the class or interface name of the service you wish to resolve:
 
 @inject('metrics', 'App\Services\MetricsService')
- 
+
 <div>
     Monthly Revenue: {{ $metrics->monthlyRevenue() }}.
 </div>
@@ -1819,15 +1809,15 @@ Rendering Inline Blade Templates
 Sometimes you may need to transform a raw Blade template string into valid HTML. You may accomplish this using the render method provided by the Blade facade. The render method accepts the Blade template string and an optional array of data to provide to the template:
 
 use Illuminate\Support\Facades\Blade;
- 
+
 return Blade::render('Hello, {{ $name }}', ['name' => 'Julian Bashir']);
 
 Laravel renders inline Blade templates by writing them to the storage/framework/views directory. If you would like Laravel to remove these temporary files after rendering the Blade template, you may provide the deleteCachedView argument to the method:
 
 return Blade::render(
-    'Hello, {{ $name }}',
-    ['name' => 'Julian Bashir'],
-    deleteCachedView: true
+'Hello, {{ $name }}',
+['name' => 'Julian Bashir'],
+deleteCachedView: true
 );
 
 Rendering Blade Fragments
@@ -1835,11 +1825,12 @@ Rendering Blade Fragments
 When using frontend frameworks such as Turbo and htmx, you may occasionally need to only return a portion of a Blade template within your HTTP response. Blade "fragments" allow you to do just that. To get started, place a portion of your Blade template within @fragment and @endfragment directives:
 
 @fragment('user-list')
-    <ul>
-        @foreach ($users as $user)
-            <li>{{ $user->name }}</li>
-        @endforeach
-    </ul>
+
+<ul>
+@foreach ($users as $user)
+<li>{{ $user->name }}</li>
+@endforeach
+</ul>
 @endfragment
 
 Then, when rendering the view that utilizes this template, you may invoke the fragment method to specify that only the specified fragment should be included in the outgoing HTTP response:
@@ -1849,18 +1840,18 @@ return view('dashboard', ['users' => $users])->fragment('user-list');
 The fragmentIf method allows you to conditionally return a fragment of a view based on a given condition. Otherwise, the entire view will be returned:
 
 return view('dashboard', ['users' => $users])
-    ->fragmentIf($request->hasHeader('HX-Request'), 'user-list');
+->fragmentIf($request->hasHeader('HX-Request'), 'user-list');
 
 The fragments and fragmentsIf methods allow you to return multiple view fragments in the response. The fragments will be concatenated together:
 
 view('dashboard', ['users' => $users])
-    ->fragments(['user-list', 'comment-list']);
- 
+->fragments(['user-list', 'comment-list']);
+
 view('dashboard', ['users' => $users])
-    ->fragmentsIf(
-        $request->hasHeader('HX-Request'),
-        ['user-list', 'comment-list']
-    );
+->fragmentsIf(
+$request->hasHeader('HX-Request'),
+['user-list', 'comment-list']
+);
 
 Extending Blade
 
@@ -1892,8 +1883,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Blade::directive('datetime', function (string $expression) {
             return "<?php echo ($expression)->format('m/d/Y H:i'); ?>";
+
         });
     }
+
 }
 
 As you can see, we will chain the format method onto whatever expression is passed into the directive. So, in this example, the final PHP generated by this directive will be:
@@ -1903,22 +1896,23 @@ As you can see, we will chain the format method onto whatever expression is pass
 After updating the logic of a Blade directive, you will need to delete all of the cached Blade views. The cached Blade views may be removed using the view:clear Artisan command.
 Custom Echo Handlers
 
-If you attempt to "echo" an object using Blade, the object's __toString method will be invoked. The __toString method is one of PHP's built-in "magic methods". However, sometimes you may not have control over the __toString method of a given class, such as when the class that you are interacting with belongs to a third-party library.
+If you attempt to "echo" an object using Blade, the object's **toString method will be invoked. The **toString method is one of PHP's built-in "magic methods". However, sometimes you may not have control over the \_\_toString method of a given class, such as when the class that you are interacting with belongs to a third-party library.
 
 In these cases, Blade allows you to register a custom echo handler for that particular type of object. To accomplish this, you should invoke Blade's stringable method. The stringable method accepts a closure. This closure should type-hint the type of object that it is responsible for rendering. Typically, the stringable method should be invoked within the boot method of your application's AppServiceProvider class:
 
 use Illuminate\Support\Facades\Blade;
 use Money\Money;
- 
-/**
- * Bootstrap any application services.
- */
-public function boot(): void
-{
-    Blade::stringable(function (Money $money) {
-        return $money->formatTo('en_GB');
-    });
-}
+
+/\*\*
+
+- Bootstrap any application services.
+  \*/
+  public function boot(): void
+  {
+  Blade::stringable(function (Money $money) {
+  return $money->formatTo('en_GB');
+  });
+  }
 
 Once your custom echo handler has been defined, you may simply echo the object in your Blade template:
 
@@ -1929,32 +1923,39 @@ Custom If Statements
 Programming a custom directive is sometimes more complex than necessary when defining simple, custom conditional statements. For that reason, Blade provides a Blade::if method which allows you to quickly define custom conditional directives using closures. For example, let's define a custom conditional that checks the configured default "disk" for the application. We may do this in the boot method of our AppServiceProvider:
 
 use Illuminate\Support\Facades\Blade;
- 
-/**
- * Bootstrap any application services.
- */
-public function boot(): void
-{
-    Blade::if('disk', function (string $value) {
-        return config('filesystems.default') === $value;
-    });
-}
+
+/\*\*
+
+- Bootstrap any application services.
+  \*/
+  public function boot(): void
+  {
+  Blade::if('disk', function (string $value) {
+  return config('filesystems.default') === $value;
+  });
+  }
 
 Once the custom conditional has been defined, you can use it within your templates:
 
 @disk('local')
-    <!-- The application is using the local disk... -->
+
+<!-- The application is using the local disk... -->
+
 @elsedisk('s3')
-    <!-- The application is using the s3 disk... -->
+
+<!-- The application is using the s3 disk... -->
+
 @else
-    <!-- The application is using some other disk... -->
+
+<!-- The application is using some other disk... -->
+
 @enddisk
- 
+
 @unlessdisk('local')
-    <!-- The application is not using the local disk... -->
+
+<!-- The application is not using the local disk... -->
+
 @enddisk
-
-
 
 ```php
 <div>
@@ -1970,4 +1971,3 @@ Once the custom conditional has been defined, you can use it within your templat
     <a href="/" class="{{ $active ? 'bg-gray-900 text-white': 'text-gray-300 hover:bg-gray-700 hover:text-white'}}">Contact</a>
 </div>
 ```
-

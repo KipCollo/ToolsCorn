@@ -47,3 +47,31 @@ If you attempt to render a page that does not exist, the response will typically
 You may set the inertia.ensure_pages_exist configuration option to true, and the adapter will throw an Inertia\ComponentNotFoundException when a page cannot be found.
 
 **Layouts** - Most applications share common UI elements across pages. Inertia provides persistent layouts that survive page navigations, along with layout props for passing dynamic data between pages and their layouts.
+
+**Routing** -
+
+_Defining Routes_ - When using Inertia, all of your application's routes are defined server-side. This means that you don't need Vue Router or React Router. Instead, you can simply define Laravel routes and return Inertia responses from those routes.
+
+_Shorthand Routes_ - If you have a page that doesn't need a corresponding controller method or handler, like an "FAQ" or "about" page, you can route directly to a component via Route::inertia().
+
+```php
+Route::inertia('/about', 'About');
+```
+
+**Links** - To create links to other pages within an Inertia app, you will typically use the Inertia <Link> component. This component is a light wrapper around a standard anchor <a> link that intercepts click events and prevents full page reloads. This is how Inertia provides a single-page app experience once your application has been loaded.
+
+_Creating Links_ - To create an Inertia link, use the Inertia <Link> component. Any attributes you provide to this component will be proxied to the underlying HTML tag.
+
+```jsx
+import { Link } from "@inertiajs/react";
+<Link href="/">Home</Link>;
+```
+
+By default, Inertia renders links as anchor <a> elements. However, you can change the tag using the as prop.
+
+```jsx
+<Link href="/logout" method="post" as="button">Logout</Link>
+
+// Renders as...
+<button type="button">Logout</button>
+```

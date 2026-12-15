@@ -12,7 +12,6 @@ Input field has by default a memory to store input data.The input element has ma
 **Controlled components** are form elements whose values are controlled by React state. The state is updated whenever the user interacts with the form, and the input values are set explicitly using React state, allowing for more control and validation.
 
 `Handling Forms`:- Handling forms is about how you handle the data when it changes value or gets submitted.
-
 You can control changes by adding event handlers in the onChange attribute.We can use the useState Hook to keep track of each inputs value and provide a "single source of truth" for the entire application.
 
 ```jsx
