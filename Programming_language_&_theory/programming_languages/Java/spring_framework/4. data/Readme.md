@@ -8,23 +8,7 @@ The Data Access/Integration layer consists of the JDBC, ORM, OXM, JMS and Transa
 3. `The OXM module` provides an abstraction layer that supports Object/XML mapping implementations for JAXB, Castor, XMLBeans, JiBX and XStream.
 4. `The Transaction module` supports programmatic and declarative transaction management for classes that implement special interfaces and for all your POJOs (plain old Java objects).
 
-**Spring Data**:- Spring Data is a high-level abstraction layer over JPA (or other persistence technologies) that simplifies database access in Spring applications.
-
-Key Features:
-
-- Repositories: Predefined CRUD operations with minimal boilerplate.Example: JpaRepository, CrudRepository.
-- Query Methods: Derive queries from method names (findByName, findByAgeGreaterThan).
-- Integration with other persistence APIs like MongoDB, Cassandra, etc.
-
-Key Components:
-
-- JpaRepository: Extends JPA with additional features like pagination and sorting.
-- Custom Queries: Supports JPQL, native SQL, and @Query annotations.
-
-Use Case: Spring Data eliminates boilerplate code in Spring applications, making it easier to implement complex persistence logic.
-
-**Spring Data**:- Spring Data eliminates boilerplate code in Spring applications, making it easier to implement complex persistence logic.
-Spring Data’s mission is to provide a familiar and consistent, Spring-based programming model for data access while still retaining the special traits of the underlying data store.
+**Spring Data**:- Spring Data is an umbrella project within the Spring ecosystem that provides a consistent, Spring-based programming model for data access across relational databases, NoSQL data stores, and cloud data services. It eliminates repetitive boilerplate data-access code by generating repository implementations automatically at runtime.
 
 It makes it easy to use data access technologies, relational and non-relational databases, map-reduce frameworks, and cloud-based data services. This is an umbrella project which contains many subprojects that are specific to a given database. The projects are developed by working together with many of the companies and developers that are behind these exciting technologies.
 Spring comes with a family of data access frameworks that integrate with a variety of data access technologies.
@@ -90,6 +74,25 @@ spring-orm: Provides integration for ORM frameworks like Hibernate with Spring's
 dbcp2: Provides a connection pool for efficient handling of database connections.
 
 These dependencies work together to provide an end-to-end solution for managing database operations in a Spring application, from connecting to the database to handling transactions and simplifying data access using JPA.
+
+Spring Data is a high-level abstraction layer over JPA (or other persistence technologies) that simplifies database access in Spring applications.
+
+Key Features:
+
+- Repositories: Predefined CRUD operations with minimal boilerplate.Example: JpaRepository, CrudRepository.
+- Query Methods: Derive queries from method names (findByName, findByAgeGreaterThan).
+- Integration with other persistence APIs like MongoDB, Cassandra, etc.
+
+Key Components:
+
+- JpaRepository: Extends JPA with additional features like pagination and sorting.
+- Custom Queries: Supports JPQL, native SQL, and @Query annotations.
+
+Use Case: Spring Data eliminates boilerplate code in Spring applications, making it easier to implement complex persistence logic.
+
+## Spring Data Commons
+
+Spring Data Commons provides common abstractions for Spring Data. If something is the same across all Spring Data modules, it is in this module.
 
 ## Spring Data Annotations
 
