@@ -56,23 +56,89 @@ PostgreSQL can be used for a wide variety of applications, thanks to its versati
 
 **Numeric Types** - Numeric types consist of two-, four-, and eight-byte integers, four- and eight-byte floating-point numbers, and selectable-precision decimals.
 
-_Integer Types_ - The types smallint, integer, and bigint store whole numbers, that is, numbers without fractional components, of various ranges. Attempts to store values outside of the allowed range will result in an error.
+| Name                  | Storage Size | Description                     | Range                                                     |
+| :-------------------- | :----------- | :------------------------------ | :-------------------------------------------------------- |
+| `smallint`            | 2 bytes      | small-range integer             | -32768 to +32767                                          |
+| `integer`             | 4 bytes      | typical choice for integer      | -2147483648 to +2147483647                                |
+| `bigint`              | 8 bytes      | large-range integer             | -9223372036854775808 to +9223372036854775807              |
+| `decimal` / `numeric` | variable     | user-specified precision, exact | up to 131072 digits before, 16383 after the decimal point |
+| `real`                | 4 bytes      | variable-precision, inexact     | 6 decimal digits precision                                |
+| `double precision`    | 8 bytes      | variable-precision, inexact     | 15 decimal digits precision                               |
+| `smallserial`         | 2 bytes      | small autoincrementing integer  | 1 to 32767                                                |
+| `serial`              | 4 bytes      | autoincrementing integer        | 1 to 2147483647                                           |
+| `bigserial`           | 8 bytes      | large autoincrementing integer  | 1 to 9223372036854775807                                  |
+
+_Integer Types_ - The types `smallint`, `integer`, and `bigint` store whole numbers, that is, numbers without fractional components, of various ranges. Attempts to store values outside of the allowed range will result in an error.
 The type integer is the common choice, as it offers the best balance between range, storage size, and performance. The smallint type is generally only used if disk space is at a premium. The bigint type is designed to be used when the range of the integer type is insufficient.
 SQL only specifies the integer types integer (or int), smallint, and bigint. The type names int2, int4, and int8 are extensions, which are also used by some other SQL database systems.
 
-_Arbitrary Precision Numbers_ - The type numeric can store numbers with a very large number of digits. It is especially recommended for storing monetary amounts and other quantities where exactness is required. Calculations with numeric values yield exact results where possible, e.g., addition, subtraction, multiplication. However, calculations on numeric values are very slow compared to the integer types, or to the floating-point types described in the next section.
+_Arbitrary Precision Numbers_ - The type `numeric` can store numbers with a very large number of digits. It is especially recommended for storing monetary amounts and other quantities where exactness is required. Calculations with numeric values yield exact results where possible, e.g., addition, subtraction, multiplication. However, calculations on numeric values are very slow compared to the integer types, or to the floating-point types.
 We use the following terms below: The precision of a numeric is the total count of significant digits in the whole number, that is, the number of digits to both sides of the decimal point. The scale of a numeric is the count of decimal digits in the fractional part, to the right of the decimal point. So the number 23.5141 has a precision of 6 and a scale of 4. Integers can be considered to have a scale of zero.
 
-8.1.3. Floating-Point Types
-8.1.4. Serial Types
+The types `decimal` and `numeric` are equivalent. Both types are part of the SQL standard.
+
+_Floating-Point Types_ - The data types `real` and `double precision` are inexact, variable-precision numeric types. On all currently supported platforms, these types are implementations of IEEE Standard 754 for Binary Floating-Point Arithmetic (single and double precision, respectively), to the extent that the underlying processor, operating system, and compiler support it.
+Inexact means that some values cannot be converted exactly to the internal format and are stored as approximations, so that storing and retrieving a value might show slight discrepancies. Managing these errors and how they propagate through calculations is the subject of an entire branch of mathematics and computer science and will not be discussed here, except for the following points:
+
+1. If you require exact storage and calculations (such as for monetary amounts), use the numeric type instead.
+2. If you want to do complicated calculations with these types for anything important, especially if you rely on certain behavior in boundary cases (infinity, underflow), you should evaluate the implementation carefully.
+3. Comparing two floating-point values for equality might not always work as expected.
+
+PostgreSQL also supports the SQL-standard notations `float` and `float(p)` for specifying inexact numeric types. Here, p specifies the minimum acceptable precision in binary digits. PostgreSQL accepts float(1) to float(24) as selecting the real type, while float(25) to float(53) select double precision. Values of p outside the allowed range draw an error. float with no precision specified is taken to mean double precision.
+
+_Serial Types_ - The data types smallserial, serial and bigserial are not true types, but merely a notational convenience for creating unique identifier columns (similar to the AUTO_INCREMENT property supported by some other databases). In the current implementation, specifying:
+
+```sql
+CREATE TABLE tablename (
+    colname SERIAL
+);
+```
+
+is equivalent to specifying:
+
+```sql
+CREATE SEQUENCE tablename_colname_seq AS integer;
+CREATE TABLE tablename (
+    colname integer NOT NULL DEFAULT nextval('tablename_colname_seq')
+);
+ALTER SEQUENCE tablename_colname_seq OWNED BY tablename.colname;
+```
+
+Thus, we have created an integer column and arranged for its default values to be assigned from a sequence generator. A NOT NULL constraint is applied to ensure that a null value cannot be inserted. (In most cases you would also want to attach a UNIQUE or PRIMARY KEY constraint to prevent duplicate values from being inserted by accident, but this is not automatic.) Lastly, the sequence is marked as “owned by” the column, so that it will be dropped if the column or table is dropped.
+To insert the next value of the sequence into the serial column, specify that the serial column should be assigned its default value. This can be done either by excluding the column from the list of columns in the INSERT statement, or through the use of the DEFAULT key word.
+
+The type names `serial` and `serial4` are equivalent: both create integer columns. The type names `bigserial` and `serial8` work the same way, except that they create a bigint column. bigserial should be used if you anticipate the use of more than 231 identifiers over the lifetime of the table. The type names `smallserial` and `serial2` also work the same way, except that they create a smallint column.
+The sequence created for a serial column is automatically dropped when the owning column is dropped. You can drop the sequence without dropping the column, but this will force removal of the column default expression.
+
 8.2. Monetary Types
-8.3. Character Types
+
+**Character Types** - SQL defines two primary character types: `character varying(n)` and `character(n)`, where n is a positive integer. Both of these types can store strings up to n characters (not bytes) in length. An attempt to store a longer string into a column of these types will result in an error, unless the excess characters are all spaces, in which case the string will be truncated to the maximum length. (This somewhat bizarre exception is required by the SQL standard.) However, if one explicitly casts a value to character varying(n) or character(n), then an over-length value will be truncated to n characters without raising an error. (This too is required by the SQL standard.) If the string to be stored is shorter than the declared length, values of type character will be space-padded; values of type character varying will simply store the shorter string.
+
+| Name                                   | Description                              |
+| :------------------------------------- | :--------------------------------------- |
+| `character varying(n)`, `varchar(n)`   | variable-length with limit               |
+| `character(n)`, `char(n)`, `bpchar(n)` | fixed-length, blank-padded               |
+| `bpchar`                               | variable unlimited length, blank-trimmed |
+| `text`                                 | variable unlimited length                |
+
+In addition, PostgreSQL provides the `text` type, which stores strings of any length. Although the text type is not in the SQL standard, several other SQL database management systems have it as well. text is PostgreSQL's native string data type, in that most built-in functions operating on strings are declared to take or return text not character varying. For many purposes, character varying acts as though it were a domain over text.
+
+The type name `varchar` is an alias for character varying, while bpchar (with length specifier) and char are aliases for character. The varchar and char aliases are defined in the SQL standard; bpchar is a PostgreSQL extension.
 
 **Binary Data Types**
 8.4.1. bytea Hex Format
 8.4.2. bytea Escape Format
 
 **Date/Time Types** - PostgreSQL supports the full set of SQL date and time types. Dates are counted according to the Gregorian calendar, even in years before that calendar was introduced.
+
+| Name                                      | Storage Size | Description                                   | Low Value        | High Value      | Resolution    |
+| :---------------------------------------- | :----------- | :-------------------------------------------- | :--------------- | :-------------- | :------------ |
+| `timestamp [ (p) ] [ without time zone ]` | 8 bytes      | both date and time (no time zone conversion)  | 4713 BC          | 294276 AD       | 1 microsecond |
+| `timestamp [ (p) ] with time zone`        | 8 bytes      | both date and time, with time zone conversion | 4713 BC          | 294276 AD       | 1 microsecond |
+| `date`                                    | 4 bytes      | date (no time of day)                         | 4713 BC          | 5874897 AD      | 1 day         |
+| `time [ (p) ] [ without time zone ]`      | 8 bytes      | time of day (no date)                         | 00:00:00         | 24:00:00        | 1 microsecond |
+| `time [ (p) ] with time zone`             | 12 bytes     | time of day (no date), with time zone         | 00:00:00+1559    | 24:00:00-1559   | 1 microsecond |
+| `interval [ fields ] [ (p) ]`             | 16 bytes     | time interval                                 | -178000000 years | 178000000 years | 1 microsecond |
 
 _Date/Time Input_ - Date and time input is accepted in almost any reasonable format, including ISO 8601, SQL-compatible, traditional POSTGRES, and others. (PostgreSQL does not support ISO 8601-optional signed years.) For some formats, ordering of day, month, and year in date input is ambiguous and there is support for specifying the expected ordering of these fields. Set the DateStyle parameter to MDY to select month-day-year interpretation, DMY to select day-month-year interpretation, or YMD to select year-month-day interpretation.
 PostgreSQL is more flexible in handling date/time input than the SQL standard requires.
