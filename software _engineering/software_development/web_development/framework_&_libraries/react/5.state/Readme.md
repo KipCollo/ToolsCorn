@@ -130,6 +130,13 @@ Always start with `use`.Enable easy reusing of non-visual logic: We can compose 
 Hooks have some rules: They must be used only at the top level of a function component, hooks must be called in the same order every time the component renders, and they cannot be called conditionally.
 Only call hooks from React functions.
 
+_State Hooks_ - State lets a component “remember” information like user input. For example, a form component can use state to store the input value, while an image gallery component can use state to store the selected image index.
+To add state to a component, use one of these Hooks:
+
+- `useState` declares a state variable that you can update directly.
+- `useReducer` declares a state variable with the update logic inside a reducer function.
+- `useOptimistic` lets you show a different state while an async action is pending.
+
 1. The `useState` hook is used to add state to functional components. It returns a stateful value and a function to update that value. By calling the update function, the component can trigger a re-render with the updated state.
 2. The `useEffect` hook is used to perform side effects in functional components. It allows you to run code after the component has rendered and handle actions such as data fetching, subscriptions, or manually updating the DOM.
 3. `useCallback` is used to memoize functions, preventing unnecessary re-creation of functions on re-renders. useMemo is used to memoize values, caching the result of expensive calculations and avoiding recomputation.
@@ -191,6 +198,17 @@ function handleClick() {
 - React batches state updates.It updates the screen after all the event handlers have run and called their set functions.This prevents multiple re-renders during a single event.In the rare case that you need to force React to update the screen earlier, for example to access the DOM, you can use `flushSync`.
 - Calling the set function during rerendering is only allowed from within the currently rendering component.React will discard its output and immediately attempt to render it again with the new state.This pattern is rarely neede, but you can use it to store information from previous renders.
 - In Strict Mode, React will call your updater function twice in order to help you ind accidental ipurities.This is development-only behaviour and does not affect production.
+
+**useReducer** - Is an alternative way of setting state, ideal for complex state and related pieces of state.Stores related piecees of state in a state object.
+useReducer needs `reducer functions`: function containing all logic to update state.Decouples state logic from component.reducer is pure function that takes current state and action, and returns next state.
+`action` is an object that describes how to update state.
+`dispatch` fucntion is function to trigger state updates, by sending actions from event handlers to the reducer.
+
+State management with useState is not enough in certain situations:
+
+1. When components have a lot of state variables and state updates, spread across amny event handlers all over the component.
+2. When multiple state updates need to happen at the same time(as a reaction to same event like starting a game).
+3. When updating one piece of state depends on one or multiple other pieces of state.
 
 ## useContext
 
