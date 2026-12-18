@@ -133,19 +133,52 @@ Only call hooks from React functions.
 _State Hooks_ - State lets a component “remember” information like user input. For example, a form component can use state to store the input value, while an image gallery component can use state to store the selected image index.
 To add state to a component, use one of these Hooks:
 
-- `useState` declares a state variable that you can update directly.
-- `useReducer` declares a state variable with the update logic inside a reducer function.
+- `useState` declares a state variable that you can update directly.It is used to add state to functional components. It returns a stateful value and a function to update that value. By calling the update function, the component can trigger a re-render with the updated state.
+- `useReducer` declares a state variable with the update logic inside a reducer function.It is used to manage state in functional components using the reducer pattern. It is an alternative to useState() and is suitable for managing more complex state or state transitions. It returns the current state and a dispatch function to update the state.
 - `useOptimistic` lets you show a different state while an async action is pending.
 
-1. The `useState` hook is used to add state to functional components. It returns a stateful value and a function to update that value. By calling the update function, the component can trigger a re-render with the updated state.
-2. The `useEffect` hook is used to perform side effects in functional components. It allows you to run code after the component has rendered and handle actions such as data fetching, subscriptions, or manually updating the DOM.
-3. `useCallback` is used to memoize functions, preventing unnecessary re-creation of functions on re-renders. useMemo is used to memoize values, caching the result of expensive calculations and avoiding recomputation.
-4. The `useCallback()` hook is used to memoize functions in functional components. It returns a memoized version of the callback function that only changes if one of the dependencies has changed. It is useful for optimizing performance in scenarios where functions are passed as props.
-5. The `useMemo()` hook is used to memoize values in functional components. It allows you to cache the result of an expensive computation and only recalculate it when the dependencies have changed. It is useful for optimizing performance in scenarios where calculations are computationally expensive.
-6. The `useRef()` hook is used to create a mutable reference that persists across component renders. It returns a mutable object with a current property that can be used to store values or reference DOM nodes or other React elements.
-7. The `useReducer()` hook is used to manage state in functional components using the reducer pattern. It is an alternative to useState() and is suitable for managing more complex state or state transitions. It returns the current state and a dispatch function to update the state
-8. The `useContext()` hook is used to consume values from a React context. It allows functional components to access context values without nesting multiple layers of components or using render props.
-9. `useTransition`
+_Context Hooks_ - Context lets a component receive information from distant parents without passing it as props. For example, your app’s top-level component can pass the current UI theme to all components below, no matter how deep.
+
+`useContext` reads and subscribes to a context.It allows functional components to access context values without nesting multiple layers of components or using render props.
+
+_Ref Hooks_ - Refs let a component hold some information that isn’t used for rendering, like a DOM node or a timeout ID. Unlike with state, updating a ref does not re-render your component. Refs are an “escape hatch” from the React paradigm. They are useful when you need to work with non-React systems, such as the built-in browser APIs.
+
+- `useRef` - declares a ref. You can hold any value in it, but most often it’s used to hold a DOM node.It is used to create a mutable reference that persists across component renders. It returns a mutable object with a current property that can be used to store values or reference DOM nodes or other React elements.
+- `useImperativeHandle` - lets you customize the ref exposed by your component. This is rarely used.
+
+_Effect Hooks_ - Effects let a component connect to and synchronize with external systems. This includes dealing with network, browser DOM, animations, widgets written using a different UI library, and other non-React code.
+
+`useEffect` connects a component to an external system.The hook is used to perform side effects in functional components. It allows you to run code after the component has rendered and handle actions such as data fetching, subscriptions, or manually updating the DOM.
+Effects are an “escape hatch” from the React paradigm. Don’t use Effects to orchestrate the data flow of your application. If you’re not interacting with an external system, you might not need an Effect.
+
+There are two rarely used variations of useEffect with differences in timing:
+
+- `useLayoutEffect` fires before the browser repaints the screen. You can measure layout here.
+- `useInsertionEffect` fires before React makes changes to the DOM. Libraries can insert dynamic CSS here.
+
+You can also separate events from Effects:
+
+`useEffectEvent` creates a non-reactive event to fire from any Effect hook.
+
+_Performance Hooks_ - A common way to optimize re-rendering performance is to skip unnecessary work. For example, you can tell React to reuse a cached calculation or to skip a re-render if the data has not changed since the previous render.
+To skip calculations and unnecessary re-rendering, use one of these Hooks:
+
+`useMemo` lets you cache the result of an expensive calculation.useMemo is used to memoize values, caching the result of expensive calculations and avoiding recomputation.It is useful for optimizing performance in scenarios where calculations are computationally expensive.It returns a memoized version of the callback function that only changes if one of the dependencies has changed. It is useful for optimizing performance in scenarios where functions are passed as props.
+`useCallback` lets you cache a function definition before passing it down to an optimized component.It is used to memoize functions, preventing unnecessary re-creation of functions on re-renders.
+
+Sometimes, you can’t skip re-rendering because the screen actually needs to update. In that case, you can improve performance by separating blocking updates that must be synchronous (like typing into an input) from non-blocking updates which don’t need to block the user interface (like updating a chart).
+
+To prioritize rendering, use one of these Hooks:
+
+`useTransition` lets you mark a state transition as non-blocking and allow other updates to interrupt it.
+`useDeferredValue` lets you defer updating a non-critical part of the UI and let other parts update first.
+
+_Other Hooks_ - These Hooks are mostly useful to library authors and aren’t commonly used in the application code.
+
+`useDebugValue` lets you customize the label React DevTools displays for your custom Hook.
+`useId` lets a component associate a unique ID with itself. Typically used with accessibility APIs.
+`useSyncExternalStore` lets a component subscribe to an external store.
+`useActionState` allows you to manage state of actions.
 
 **useState** - `useState` is a React hook that lets you add a state variable to your components. Calling useState returns an array with two elements: the current state value and a function to update the state.By calling the update function, the component can trigger a re-render with the updated state.
 useState is a Hook,it's called only at the top level of your component or your own hooks.It can't be called inside loops or conditions,if you need to,extract a new component and move state into it.
@@ -183,7 +216,7 @@ function MyComponent() {
   1.  The current state,which during first render it will match initialState you passed.
   2.  set function that lets you update state to a diff value and trigger a re-render.
 
-- _Set Functions_:-The set function returned by useState lets you update the state to a diff value and trigger a re-render.You can pass next state directly,or a function that calculates it from previous state.It does not have a return value.If you pass a function as nextState, it will be treated as an updater function.It must be pure, should take the pending state as its only argument, and should return the next state.React will put your updater function in a queue and re-render your component..During the next render, React will calculate the next state by applying all of the queued updaters to the previous state.
+_Set Functions_:-The set function returned by useState lets you update the state to a diff value and trigger a re-render.You can pass next state directly,or a function that calculates it from previous state.It does not have a return value.If you pass a function as nextState, it will be treated as an updater function.It must be pure, should take the pending state as its only argument, and should return the next state.React will put your updater function in a queue and re-render your component..During the next render, React will calculate the next state by applying all of the queued updaters to the previous state.
 
 ```js
 const [name, setName] = useState("Coolins");
@@ -199,6 +232,16 @@ function handleClick() {
 - Calling the set function during rerendering is only allowed from within the currently rendering component.React will discard its output and immediately attempt to render it again with the new state.This pattern is rarely neede, but you can use it to store information from previous renders.
 - In Strict Mode, React will call your updater function twice in order to help you ind accidental ipurities.This is development-only behaviour and does not affect production.
 
+_Updating objects and arrays in state_ - You can put objects and arrays into state. In React, state is considered read-only, so you should replace it rather than mutate your existing objects. For example, if you have a form object in state, don’t mutate it.
+Replace the whole object by creating a new one:
+
+```js
+setForm({
+  ...form,
+  firstName: "Taylor",
+});
+```
+
 **useReducer** - Is an alternative way of setting state, ideal for complex state and related pieces of state.Stores related piecees of state in a state object.
 useReducer needs `reducer functions`: function containing all logic to update state.Decouples state logic from component.reducer is pure function that takes current state and action, and returns next state.
 `action` is an object that describes how to update state.
@@ -209,6 +252,84 @@ State management with useState is not enough in certain situations:
 1. When components have a lot of state variables and state updates, spread across amny event handlers all over the component.
 2. When multiple state updates need to happen at the same time(as a reaction to same event like starting a game).
 3. When updating one piece of state depends on one or multiple other pieces of state.
+
+Call useReducer at the top level of your component to manage its state with a reducer.
+
+```jsx
+function reducer(state, action) {
+  // ...
+}
+
+function MyComponent() {
+  const [state, dispatch] = useReducer(reducer, { age: 42 });
+  // ...
+}
+```
+
+```jsx
+import React, { useReducer } from "react";
+
+// Define the initial state
+const initialState = {
+  count: 0,
+  name: "",
+  isEditing: false,
+};
+
+// Define the reducer function
+const reducer = (state, action) => {
+  switch (action.type) {
+    case "INCREMENT":
+      return { ...state, count: state.count + 1 };
+    case "DECREMENT":
+      return { ...state, count: state.count - 1 };
+    case "TOGGLE_EDIT":
+      return { ...state, isEditing: !state.isEditing };
+    case "SET_NAME":
+      return { ...state, name: action.payload };
+    default:
+      return state;
+  }
+};
+
+// Component
+const UseReducerDemo = () => {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+  const handleIncrement = () => dispatch({ type: "INCREMENT" });
+  const handleDecrement = () => dispatch({ type: "DECREMENT" });
+  const handleToggleEdit = () => dispatch({ type: "TOGGLE_EDIT" });
+  const handleNameChange = (e) =>
+    dispatch({ type: "SET_NAME", payload: e.target.value });
+
+  return (
+    <div>
+      <h1>UseReducer Demo</h1>
+      <div>
+        <h2>Count: {state.count}</h2>
+        <button onClick={handleIncrement}>Increment</button>
+        <button onClick={handleDecrement}>Decrement</button>
+      </div>
+      <div>
+        <h2>Name: {state.name}</h2>
+        <button onClick={handleToggleEdit}>
+          {state.isEditing ? "Stop Editing" : "Edit Name"}
+        </button>
+        {state.isEditing && (
+          <input
+            type="text"
+            value={state.name}
+            onChange={handleNameChange}
+            placeholder="Enter your name"
+          />
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default UseReducerDemo;
+```
 
 ## useContext
 
