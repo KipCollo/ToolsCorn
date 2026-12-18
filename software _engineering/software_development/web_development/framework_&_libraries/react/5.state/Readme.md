@@ -266,6 +266,17 @@ function MyComponent() {
 }
 ```
 
+_dispatch function_ - The dispatch function returned by useReducer lets you update the state to a different value and trigger a re-render. You need to pass the action as the only argument to the dispatch function:
+
+```jsx
+function handleClick() {
+  dispatch({ type: "incremented_age" });
+  // ...
+}
+```
+
+React will set the next state to the result of calling the reducer function you’ve provided with the current state and the action you’ve passed to dispatch.dispatch functions do not have a return value.
+
 ```jsx
 import React, { useReducer } from "react";
 
