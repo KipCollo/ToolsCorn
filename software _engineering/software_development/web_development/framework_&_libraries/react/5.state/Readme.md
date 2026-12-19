@@ -247,6 +247,10 @@ useReducer needs `reducer functions`: function containing all logic to update st
 `action` is an object that describes how to update state.
 `dispatch` fucntion is function to trigger state updates, by sending actions from event handlers to the reducer.
 
+```jsx
+const [state, dispatch] = useReducer(reducer, initialArg, init?)
+```
+
 State management with useState is not enough in certain situations:
 
 1. When components have a lot of state variables and state updates, spread across amny event handlers all over the component.
@@ -256,10 +260,6 @@ State management with useState is not enough in certain situations:
 Call useReducer at the top level of your component to manage its state with a reducer.
 
 ```jsx
-function reducer(state, action) {
-  // ...
-}
-
 function MyComponent() {
   const [state, dispatch] = useReducer(reducer, { age: 42 });
   // ...
@@ -275,7 +275,36 @@ function handleClick() {
 }
 ```
 
+`Parameters` - `action`: The action performed by the user. It can be a value of any type. By convention, an action is usually an object with a type property identifying it and, optionally, other properties with additional information.
 React will set the next state to the result of calling the reducer function you’ve provided with the current state and the action you’ve passed to dispatch.dispatch functions do not have a return value.
+
+The dispatch function only updates the state variable for the next render. If you read the state variable after calling the dispatch function, you will still get the old value that was on the screen before your call.
+If the new value you provide is identical to the current state, as determined by an Object.is comparison, React will skip re-rendering the component and its children. This is an optimization. React may still need to call your component before ignoring the result, but it shouldn’t affect your code.
+
+React batches state updates. It updates the screen after all the event handlers have run and have called their set functions. This prevents multiple re-renders during a single event. In the rare case that you need to force React to update the screen earlier, for example to access the DOM, you can use flushSync.
+
+_reducer function_ - A reducer function is declared like this:
+
+```jsx
+function reducer(state, action) {}
+```
+
+Then you need to fill in the code that will calculate and return the next state. By convention, it is common to write it as a switch statement. For each case in the switch, calculate and return some next state.
+
+```jsx
+function reducer(state, action) {
+  switch (action.type) {
+    case "incremented_age":
+      return { name: state.name, age: state.age + 1 };
+    case "changed_name":
+      return { name: action.nextName, age: state.age };
+    default:
+      throw Error("Unknown action: " + action.type);
+  }
+}
+```
+
+Actions can have any shape. By convention, it’s common to pass objects with a type property identifying the action. It should include the minimal necessary information that the reducer needs to compute the next state.
 
 ```jsx
 import React, { useReducer } from "react";
