@@ -495,3 +495,8 @@ async function fetchMovies() {
     }
     ```
 ````
+
+1. notes - geolocation
+2. .blur, .focus
+3. join function
+4. values in map

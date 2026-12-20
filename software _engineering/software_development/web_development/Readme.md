@@ -56,3 +56,16 @@ percentage and relative are usually converted to pixels.
 1. Responsive design - Fluid layouts, Media queries, Responsive images, correct units, desktop-first vs mobile-first.
 2. Maintainable and scalable code - clean, reusable,organize files,name classes, structure HTML.
 3. Web performance - Less HTTP requests, less code, comptress code, use CSS preprocessor, less images, compress images.
+
+Responsive websites
+Layout grid systems
+Frontend design frameworks - Material UI,Semantic UI, Ant design
+SSO & JWT
+SEO principles
+Frontend tooling - JEST, Enzyme
+user-friendly & accessible web apps
+automated tests & toling - jest, cypress, playwright jasmine
+use web dev tools to investigate errors, network requests, performance issues, app failures
+sematic HTML, CSS & modern web dev
+SCSS & preprocessing approaches
+content management systems - drupal, wordpress

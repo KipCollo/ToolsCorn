@@ -1816,3 +1816,16 @@ Testing is crucial for ensuring the reliability and stability of the backend. Im
 Proper documentation helps developers understand and maintain the backend codebase. Write clear and concise documentation for your code, explaining the purpose, functionality, and how to use it. Additionally, use comments and appropriate naming conventions to make the code itself more readable and self-explanatory.
 
 By following these design and development principles, you'll be well on your way to creating an efficient, secure, and maintainable backend for your applications.
+
+Coding standards & business requirements
+Enhance existing backend systems - Refactoring, Debugging, Optimization, Continouos improvement
+Dev & maintain APIs - REST, GRAPHQL
+Dev & maintain Unit tests, integration tests, E-2-E tests, automated tests suites.
+Working with DB - Maintain schemas, queries, data structures
+Intergrating backend systems with internal & external components.
+Technical documentation, code reviews.
+Event-Driven & asynchronous processing
+version control
+analytical & problem solving - understand existing codebase, troubleshoot, break down complex problems
+security & compliance - authentication, authorization, data protection.
+system design

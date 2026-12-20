@@ -17,6 +17,31 @@ The solutions of the problem above is solved by ORM
 3. Helps developer get rid of messy SQL.
 4. Database independent.
 
+//
+
+1. JDBC
+2. Intro to hibernate
+3. CRUD using Hibernate
+4. Primary key generationm technique
+5. Eager vs Lazy loading.
+6. Mapping techniques
+7. inheritance techniques
+8. Hibernate query language
+9. criteria API
+10. Entiry states & persistence context.
+11. Caching
+12. CRUD using JPA.
+13. CRUD using Spring ORM
+14. CRUD using Spring Data jPA
+15. pagination & sorting
+16. query by methods
+17. query by annotations
+18. transactions
+19. criteria api
+20. embedded database
+21. multiple database
+22. testing
+
 ## Java Persistence API
 
 - JPA(Java Persistence API) is an object-relational mapping specification that makes it easier to convert between the business objects and the relational database of an application.JPA offers several features that make it easier to use than JDBC.
